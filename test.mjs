@@ -119,3 +119,21 @@ const safeCsv=buildLeaderboardCsv([{...defendSample.rows[0],name:'=SUM(A1)',delt
 assert(safeCsv.includes("'=SUM(A1)"))
 assert(safeCsv.includes(',-2,'))
 console.log('Scenario URL and CSV export checks passed')
+
+import {SAMPLE_CSV,STAR_EXAMPLE,validateCustomPlayer,parsePlayersCsv} from './src/utils/customPlayers.js'
+const star=validateCustomPlayer({...STAR_EXAMPLE,format:'T20'},101)
+assert(!star.error)
+assert.equal(star.player.isCustom,true)
+assert.equal(star.player.strikeRate,177.27)
+assert(validateCustomPlayer({...STAR_EXAMPLE,format:'T20',role:'Batter',overs:'2'},102).error)
+assert(validateCustomPlayer({...STAR_EXAMPLE,format:'T20',ballsFaced:'10',runs:'61'},102).error)
+assert(validateCustomPlayer({...STAR_EXAMPLE,format:'T20',overs:'2',wickets:'13'},102).error)
+const imported=parsePlayersCsv(SAMPLE_CSV,'T20',201)
+assert.equal(imported.errors.length,0)
+assert.equal(imported.players.length,3)
+assert.deepEqual(imported.players.map(p=>p.id),[201,202,203])
+const withCustom=[...players,star.player]
+assert.equal(coach({format:'T20'},[star.player.id,3],withCustom).leaders[0],'Apex')
+assert(improvementPlan({format:'T20'},3,star.player.id,withCustom).targets.runs>0)
+assert.equal(JSON.stringify(players),unchanged)
+console.log('Custom player validation, CSV import, and engine records passthrough passed')

@@ -53,15 +53,15 @@ function sweep(rows) {
   return segments
 }
 
-export function coach(options={}, ids=[]) {
+export function coach(options={}, ids=[], records) {
   const {format='T20',team='All',role='All'} = options
   if (!formats.includes(format) || !['All',...teams].includes(team) || !['All',...roles].includes(role))
     throw new RangeError('Unknown format, team or role')
-  const result = analyze(options)
+  const result = analyze(options, records)
   const {rows,shares} = result
   const first = rows.find(p=>p.id===ids[0]) || rows[0]
   const second = rows.find(p=>p.id===ids[1] && p!==first) || rows.find(p=>p!==first)
-  const all = team==='All' && role==='All' ? rows : analyze({...options,role:'All',team:'All'}).rows
+  const all = team==='All' && role==='All' ? rows : analyze({...options,role:'All',team:'All'}, records).rows
   const xi = selectXI(all,shares)
   const previous = selectXI([...all].sort((a,b)=>b.oldScore-a.oldScore || a.id-b.id),shares)
   const priorIds = new Set(previous.groups.flatMap(g=>g.selected.map(p=>p.id)))

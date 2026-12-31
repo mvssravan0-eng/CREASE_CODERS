@@ -99,7 +99,7 @@ export default function Leaderboard({
           </div>
 
           {/* Search */}
-          <div className="relative">
+          <div className="no-print relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
@@ -114,7 +114,7 @@ export default function Leaderboard({
             <button
               type="button"
               onClick={onExportCsv}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
+              className="no-print cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -198,6 +198,11 @@ export default function Leaderboard({
                       <span className="truncate font-display text-sm font-bold text-white">
                         {p.name}
                       </span>
+                      {p.isCustom && (
+                        <span className="shrink-0 rounded border border-[#C8FF3D]/35 bg-[#C8FF3D]/12 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#C8FF3D]">
+                          Custom
+                        </span>
+                      )}
                       {expanded ? (
                         <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                       ) : (

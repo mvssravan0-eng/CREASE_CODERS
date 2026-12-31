@@ -52,12 +52,12 @@ function FormatTooltip({ active, payload }) {
   )
 }
 
-export default function FormatComparison({ team, role, weights, onSelectPlayerA }) {
+export default function FormatComparison({ team, role, weights, records, onSelectPlayerA }) {
   const [limit, setLimit] = useState(8)
 
   const combined = useMemo(() => {
-    const t20 = analyze({ format: 'T20', team, role, weights }).rows
-    const odi = analyze({ format: 'ODI', team, role, weights }).rows
+    const t20 = analyze({ format: 'T20', team, role, weights }, records).rows
+    const odi = analyze({ format: 'ODI', team, role, weights }, records).rows
     const odiById = new Map(odi.map((p) => [p.id, p]))
     return t20
       .map((p) => {

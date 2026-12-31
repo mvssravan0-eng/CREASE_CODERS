@@ -14,6 +14,7 @@ import PlayerComparison from './components/PlayerComparison.jsx'
 import FormatComparison from './components/FormatComparison.jsx'
 import WhatIfEngine from './components/WhatIfEngine.jsx'
 import MethodologyPanel from './components/MethodologyPanel.jsx'
+import TestPlayerModal from './components/TestPlayerModal.jsx'
 import { METRIC_KEYS, detectPresetName } from './utils/format.js'
 import { parseScenarioParams, buildScenarioUrl, buildLeaderboardCsv } from './utils/scenario.js'
 
@@ -28,6 +29,8 @@ export default function App() {
   const [playerBId, setPlayerBId] = useState(initialScenario.playerBId)
   const [pinNotice, setPinNotice] = useState(null)
   const [shareCopied, setShareCopied] = useState(false)
+  const [customPlayers, setCustomPlayers] = useState([])
+  const [testModalOpen, setTestModalOpen] = useState(false)
   const pinTimerRef = useRef(null)
   const shareTimerRef = useRef(null)
 
@@ -36,19 +39,29 @@ export default function App() {
     window.clearTimeout(shareTimerRef.current)
   }, [])
 
+  const allRecords = useMemo(
+    () => (customPlayers.length ? [...players, ...customPlayers] : players),
+    [customPlayers],
+  )
+
+  const nextCustomId = useMemo(
+    () => Math.max(100, ...allRecords.map((p) => p.id)) + 1,
+    [allRecords],
+  )
+
   const formatPoolCount = useMemo(
-    () => players.filter((p) => p.format === format).length,
-    [format],
+    () => allRecords.filter((p) => p.format === format).length,
+    [allRecords, format],
   )
 
   const result = useMemo(
-    () => analyze({ format, team, role, weights, baseline }),
-    [format, team, role, weights, baseline],
+    () => analyze({ format, team, role, weights, baseline }, allRecords),
+    [format, team, role, weights, baseline, allRecords],
   )
 
   const baselineResult = useMemo(
-    () => analyze({ format, team, role, weights: baseline, baseline }),
-    [format, team, role, baseline],
+    () => analyze({ format, team, role, weights: baseline, baseline }, allRecords),
+    [format, team, role, baseline, allRecords],
   )
 
   const activePresetName = detectPresetName(weights, presets)
@@ -170,6 +183,30 @@ export default function App() {
     window.setTimeout(() => URL.revokeObjectURL(href), 1000)
   }
 
+  const handleAddCustomPlayers = (added) => {
+    setCustomPlayers((prev) => [...prev, ...added])
+    if (added.length === 1 && added[0].format === format) {
+      setPlayerAId(added[0].id)
+    }
+  }
+
+  const handleRemoveCustomPlayer = (id) => {
+    setCustomPlayers((prev) => prev.filter((p) => p.id !== id))
+    if (playerAId === id) setPlayerAId(null)
+    if (playerBId === id) setPlayerBId(null)
+  }
+
+  const handleClearCustomPlayers = () => {
+    const customIds = new Set(customPlayers.map((p) => p.id))
+    setCustomPlayers([])
+    if (customIds.has(playerAId)) setPlayerAId(null)
+    if (customIds.has(playerBId)) setPlayerBId(null)
+  }
+
+  const handlePrintBrief = () => {
+    window.print()
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
@@ -185,6 +222,17 @@ export default function App() {
         />
 
         <main className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+          {/* Print-only executive header */}
+          <div className="print-only">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <strong style={{ fontSize: '20px', letterSpacing: '0.06em' }}>CREASE — Matchday Scouting Brief</strong>
+              <span style={{ fontSize: '12px' }}>Team VC010 Coders • PS002 • SPIRIT 2027</span>
+            </div>
+            <div style={{ marginTop: '4px', fontSize: '12px' }}>
+              Format: {format} • Team: {team} • Role: {role} • Strategy: {activePresetName} • Pool: {formatPoolCount} players ({customPlayers.length} custom)
+            </div>
+          </div>
+
           {/* Compact Broadcast Status Header */}
           <section id="overview" className="scroll-mt-20 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -253,6 +301,9 @@ export default function App() {
             onResetFilters={handleResetFilters}
             onCopyLink={handleCopyLink}
             shareCopied={shareCopied}
+            onOpenTestPlayer={() => setTestModalOpen(true)}
+            customCount={customPlayers.length}
+            onPrintBrief={handlePrintBrief}
           />
 
           {/* Weighted Stacked Bar + Scatter Plot */}
@@ -272,6 +323,7 @@ export default function App() {
             team={team}
             role={role}
             weights={weights}
+            records={allRecords}
             onTeamChange={setTeam}
             onRoleChange={setRole}
           />
@@ -299,11 +351,14 @@ export default function App() {
 
           <div id="simulator" className="analytics-extension">
             <ImprovementSimulator {...{format,team,role,weights}}
-              playerA={resolvedPlayerA} playerB={resolvedPlayerB} />
+              playerA={resolvedPlayerA} playerB={resolvedPlayerB}
+              records={allRecords} />
           </div>
           <div id="coach" className="analytics-extension"><CoachPanel {...{format,team,role,weights,baseline}}
               first={resolvedPlayerA?.id} second={resolvedPlayerB?.id}
-              onWeights={setWeights} />
+              onWeights={setWeights}
+              records={allRecords}
+              poolCount={formatPoolCount} />
           </div>
 
           {/* Cross-Format T20 vs ODI Consistency */}
@@ -311,6 +366,7 @@ export default function App() {
             team={team}
             role={role}
             weights={weights}
+            records={allRecords}
             onSelectPlayerA={setPlayerAId}
           />
 
@@ -340,6 +396,17 @@ export default function App() {
             <span>Team VC010 Coders &bull; PS002 &bull; SPIRIT 2027 &bull; Synthetic dataset</span>
           </div>
         </footer>
+
+        <TestPlayerModal
+          open={testModalOpen}
+          format={format}
+          customPlayers={customPlayers}
+          nextId={nextCustomId}
+          onClose={() => setTestModalOpen(false)}
+          onAddPlayers={handleAddCustomPlayers}
+          onRemovePlayer={handleRemoveCustomPlayer}
+          onClearCustom={handleClearCustomPlayers}
+        />
       </div>
     </MotionConfig>
   )
