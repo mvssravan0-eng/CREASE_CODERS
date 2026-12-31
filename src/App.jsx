@@ -99,6 +99,8 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
         <Header
+          onPlayer={id=>{handleResetFilters();setPlayerAId(id);setPlayerBId(null)}}
+          onStory={name=>{handleResetFilters();setPlayerAId(null);setPlayerBId(null);handlePresetSelect(name)}}
           format={format}
           formats={formats}
           onFormatChange={setFormat}
@@ -207,12 +209,11 @@ export default function App() {
             onSwap={handleSwapPlayers}
           />
 
-          <div className="analytics-extension">
+          <div id="simulator" className="analytics-extension">
             <ImprovementSimulator {...{format,team,role,weights}}
               playerA={resolvedPlayerA} playerB={resolvedPlayerB} />
           </div>
-          <div className="analytics-extension">
-            <CoachPanel {...{format,team,role,weights,baseline}}
+          <div id="coach" className="analytics-extension"><CoachPanel {...{format,team,role,weights,baseline}}
               first={resolvedPlayerA?.id} second={resolvedPlayerB?.id}
               onWeights={setWeights} />
           </div>

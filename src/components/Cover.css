@@ -1,0 +1,44 @@
+.pitch-backdrop{background:#01185e!important;--bg-card:#08246b;--bg-surface:#081f60}
+.pitch-backdrop:before{display:none}
+.cover{position:relative;color:white;font:700 14px/1.2 "Outfit Variable",Arial,sans-serif;--aqua:#00f5dc;--g:clamp(16px,2.5vw,54px)}
+.cover button{cursor:pointer}
+.campaign,.sports-nav,.sports-nav nav,.formats,.wordmark,.finder,.outline-link{display:flex;align-items:center}
+.campaign{background:#0524e8;justify-content:center;gap:clamp(18px,2vw,40px);height:clamp(76px,5.2vw,110px);text-align:center}
+.campaign b{display:block;font:clamp(25px,2vw,45px)/1 Anton,sans-serif;letter-spacing:-.02em}
+.campaign a:first-child{color:var(--aqua);font-size:clamp(11px,.8vw,16px);letter-spacing:.06em}
+.campaign i{height:32%;width:1px;background:#ffffff36}
+.outline-link,.sports-nav nav a:last-child{border:1px solid #ffffff85;border-radius:40px;padding:10px 18px;gap:6px}
+.sports-nav,.outline-link{text-transform:uppercase;font-size:clamp(12px,.72vw,16px);font-weight:800}
+.sports-nav{width:88%;margin:auto;height:clamp(78px,5.65vw,120px);position:relative;gap:1.3vw;padding-bottom:1vw;z-index:5}
+.wordmark{font-size:clamp(23px,1.8vw,40px);font-style:italic;letter-spacing:-.055em;gap:4px;transform:skew(-7deg)}
+.sports-nav nav{gap:1.65vw;border-left:1px solid #fff6;padding-left:1.65vw}
+.finder{margin-left:auto;gap:8px;text-transform:uppercase}
+.formats{border-inline:1px solid #ffffff66;padding-inline:1.1vw;gap:3px}
+.formats button{padding:6px 10px;border-radius:30px}
+.formats button[aria-pressed=true]{background:white;color:#01185e}
+.sports-nav a:hover,.sports-nav button:hover,.story:hover strong,.outline-link:hover{color:var(--aqua)}
+.section-list,.players-search{background:#082272;color:white;padding:22px;border:1px solid #ffffff40;border-radius:18px;box-shadow:0 20px 55px #0006}
+.section-list{position:absolute;right:0;top:85%;display:grid;gap:16px;width:220px}
+.players-search{margin:auto;width:min(92%,480px);max-height:75dvh;font-size:17px}
+.players-search::backdrop{background:#000948bb}
+.players-search>button{float:right}
+.players-search input{width:100%;margin:18px 0;padding:12px;background:#01185e;border-radius:10px}
+.players-search div button{display:flex;width:100%;justify-content:space-between;padding:12px 0;border-bottom:1px solid #fff3}
+.players-search div button:hover{color:var(--aqua)}
+.players-search span{font-size:14px}
+.players-search div:empty:after{content:'No matching players'}
+.lead-story{display:flex;flex-direction:column;align-items:start;justify-content:end;text-align:left;margin:auto;width:98.3%;height:clamp(385px,34vw,760px);padding:0 1.65vw max(8.6vw,110px);border-radius:clamp(18px,1.6vw,34px);background:linear-gradient(0deg,#00091dbb,transparent 72%),linear-gradient(90deg,#00082963,transparent 70%),url('/cover.jpg') center 40%/cover}
+.lead-story span{font-size:clamp(17px,1.23vw,28px);font-weight:600}
+.lead-story strong{font-size:clamp(36px,3.24vw,76px);line-height:1.06;letter-spacing:-.025em;max-width:54%;font-weight:800;margin:1vw 0;text-wrap:balance}
+.cover small,.story span{display:block;font-size:clamp(14px,.96vw,21px);font-weight:600}
+.story-row{display:flex;align-items:start;position:relative;margin-top:min(-7.35vw,-90px);overflow-x:auto;padding:0 var(--g) 26px;scroll-snap-type:x proximity;scroll-padding-left:var(--g);scrollbar-width:thin;scrollbar-color:#ffffff45 transparent}
+.story{flex:0 0 max(225px,18.45vw);text-align:left;scroll-snap-align:start}
+.story-image{width:100%;aspect-ratio:16/9;background:url('/stories.jpg') no-repeat;background-size:200% 300%;border-radius:10px;transition:filter .2s}
+.story:hover .story-image{filter:brightness(1.16)}
+.story span,.story small,.story strong{margin:0 12px;display:block}
+.story span{margin-top:1.05vw;color:#d0dbfa}
+.story strong{font-size:clamp(16px,1.09vw,26px);line-height:1.28;margin-block:5px;letter-spacing:-.015em}
+.story small{color:#c7d6f5;font-size:clamp(12px,.83vw,18px)}
+.cover+main{margin-top:28px}
+@media(max-width:1080px){.sports-nav nav{display:none}.sports-nav{width:94%;gap:14px}.lead-story strong{max-width:70%}}
+@media(max-width:650px){.finder span,.drop{display:none}.wordmark{font-size:20px}.wordmark svg{width:27px}.sports-nav{height:66px;gap:9px}.formats button{padding:5px 6px}.lead-story{width:96%;height:435px;padding:0 16px 108px;background-position:68% center}.lead-story strong{font-size:clamp(28px,7.7vw,40px);max-width:100%;margin:10px 0}.story span{margin-top:13px}.story-row{margin-top:-84px}.campaign{height:69px}.outline-link{padding:8px 12px}}
