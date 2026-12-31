@@ -1,2 +1,236 @@
-// Frontend handoff: replace this export when the custom UI is ready.
-export {default} from './starter/Dashboard.jsx'
+import { useMemo, useState } from 'react'
+import { MotionConfig } from 'motion/react'
+import { analyze, teams, roles, formats, presets } from './engine/cricket.mjs'
+import Header from './components/Header.jsx'
+import KpiStrip from './components/KpiStrip.jsx'
+import StrategyLab from './components/StrategyLab.jsx'
+import ChartsGrid from './components/ChartsGrid.jsx'
+import Leaderboard from './components/Leaderboard.jsx'
+import PlayerComparison from './components/PlayerComparison.jsx'
+import WhatIfEngine from './components/WhatIfEngine.jsx'
+import MethodologyPanel from './components/MethodologyPanel.jsx'
+import { METRIC_KEYS, detectPresetName } from './utils/format.js'
+
+export default function App() {
+  const [format, setFormat] = useState('T20')
+  const [team, setTeam] = useState('All')
+  const [role, setRole] = useState('All')
+  const [weights, setWeights] = useState(() => ({ ...presets.Balanced }))
+  const [baseline, setBaseline] = useState(() => ({ ...presets.Balanced }))
+  const [playerAId, setPlayerAId] = useState(null)
+  const [playerBId, setPlayerBId] = useState(null)
+  const [pinNotice, setPinNotice] = useState(null)
+
+  const result = useMemo(
+    () => analyze({ format, team, role, weights, baseline }),
+    [format, team, role, weights, baseline],
+  )
+
+  const baselineResult = useMemo(
+    () => analyze({ format, team, role, weights: baseline, baseline }),
+    [format, team, role, baseline],
+  )
+
+  const activePresetName = detectPresetName(weights, presets)
+  const baselineName = detectPresetName(baseline, presets)
+
+  const hasDeltaFromBaseline = useMemo(
+    () =>
+      METRIC_KEYS.some(
+        (k) => Math.abs((result.shares[k] ?? 0) - (baselineResult.shares[k] ?? 0)) > 0.0001,
+      ),
+    [result.shares, baselineResult.shares],
+  )
+
+  const resolvedPlayerA =
+    result.rows.find((p) => p.id === playerAId) ?? result.rows[0] ?? null
+  const resolvedPlayerB =
+    result.rows.find((p) => p.id === playerBId && p.id !== resolvedPlayerA?.id) ??
+    result.rows.find((p) => p.id !== resolvedPlayerA?.id) ??
+    resolvedPlayerA
+
+  const handleWeightChange = (key, value) => {
+    setWeights((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handlePresetSelect = (name) => {
+    if (presets[name]) {
+      setWeights({ ...presets[name] })
+    }
+  }
+
+  const handlePinBaseline = () => {
+    const next = { ...weights }
+    setBaseline(next)
+    const label = detectPresetName(next, presets)
+    setPinNotice(`Pinned "${label}" as What-If baseline`)
+    window.clearTimeout(window.__creasePinTimer)
+    window.__creasePinTimer = window.setTimeout(() => setPinNotice(null), 2600)
+  }
+
+  const handleRevertToBaseline = () => {
+    setWeights({ ...baseline })
+  }
+
+  const handleResetFilters = () => {
+    setTeam('All')
+    setRole('All')
+  }
+
+  const handleApplyScenario = (scenario) => {
+    if (scenario.preset && presets[scenario.preset]) {
+      setWeights({ ...presets[scenario.preset] })
+    } else if (scenario.weights) {
+      setWeights({ ...scenario.weights })
+    }
+    document.getElementById('whatif')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleSwapPlayers = () => {
+    if (!resolvedPlayerA || !resolvedPlayerB) return
+    setPlayerAId(resolvedPlayerB.id)
+    setPlayerBId(resolvedPlayerA.id)
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
+        <Header
+          format={format}
+          formats={formats}
+          onFormatChange={setFormat}
+          baselineName={baselineName}
+          activePresetName={activePresetName}
+          hasDeltaFromBaseline={hasDeltaFromBaseline}
+        />
+
+        <main className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+          {/* Compact Broadcast Status Header */}
+          <section id="overview" className="scroll-mt-20 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C8FF3D]">
+                <span className="inline-block h-px w-6 bg-[#C8FF3D]" />
+                Match Telemetry &bull; {format} Edition
+              </div>
+              <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Performance Command Center
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              {pinNotice ? (
+                <span className="rounded-lg border border-[#C8FF3D]/40 bg-[#C8FF3D]/12 px-3 py-1.5 font-medium text-[#C8FF3D]">
+                  {pinNotice}
+                </span>
+              ) : (
+                <span className="rounded-lg border border-slate-400/15 bg-[#0D1522] px-3 py-1.5 tabular-nums">
+                  Active: <strong className="text-white">{activePresetName}</strong>
+                  {' '}&bull; Team: <strong className="text-white">{team}</strong>
+                  {' '}&bull; Role: <strong className="text-white">{role}</strong>
+                </span>
+              )}
+            </div>
+          </section>
+
+          {/* Subtle Pitch Crease Divider */}
+          <div className="relative h-px w-full bg-slate-400/12" aria-hidden="true">
+            <div className="absolute left-0 top-0 h-px w-24 bg-[#C8FF3D]/70" />
+            <div className="absolute right-0 top-0 h-px w-16 bg-[#38BDF8]/60" />
+          </div>
+
+          {/* 4 Dynamic KPI Cards */}
+          <KpiStrip
+            kpis={result.kpis}
+            rows={result.rows}
+            format={format}
+            team={team}
+            role={role}
+            formatPoolCount={24}
+          />
+
+          {/* Strategy Lab & Filters */}
+          <StrategyLab
+            format={format}
+            formats={formats}
+            team={team}
+            teams={teams}
+            role={role}
+            roles={roles}
+            weights={weights}
+            shares={result.shares}
+            fallback={result.fallback}
+            presets={presets}
+            activePresetName={activePresetName}
+            baselineName={baselineName}
+            hasDeltaFromBaseline={hasDeltaFromBaseline}
+            onFormatChange={setFormat}
+            onTeamChange={setTeam}
+            onRoleChange={setRole}
+            onWeightChange={handleWeightChange}
+            onPresetSelect={handlePresetSelect}
+            onPinBaseline={handlePinBaseline}
+            onRevertToBaseline={handleRevertToBaseline}
+            onResetFilters={handleResetFilters}
+          />
+
+          {/* Weighted Stacked Bar + Scatter Plot */}
+          <ChartsGrid
+            rows={result.rows}
+            format={format}
+            avgStrikeRate={result.kpis.avgStrikeRate}
+            onSelectPlayerA={(id) => {
+              setPlayerAId(id)
+              document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+          />
+
+          {/* Animated Leaderboard */}
+          <Leaderboard
+            rows={result.rows}
+            format={format}
+            playerAId={resolvedPlayerA?.id}
+            playerBId={resolvedPlayerB?.id}
+            onSelectPlayerA={setPlayerAId}
+            onSelectPlayerB={setPlayerBId}
+          />
+
+          {/* Player Comparison + Grouped Bar Chart */}
+          <PlayerComparison
+            rows={result.rows}
+            playerA={resolvedPlayerA}
+            playerB={resolvedPlayerB}
+            onSelectPlayerA={setPlayerAId}
+            onSelectPlayerB={setPlayerBId}
+            onSwap={handleSwapPlayers}
+          />
+
+          {/* What-If Scenario Engine */}
+          <WhatIfEngine
+            rows={result.rows}
+            currentShares={result.shares}
+            baselineShares={baselineResult.shares}
+            baselineName={baselineName}
+            activePresetName={activePresetName}
+            hasDeltaFromBaseline={hasDeltaFromBaseline}
+            onPinBaseline={handlePinBaseline}
+            onRevertToBaseline={handleRevertToBaseline}
+            onApplyScenario={handleApplyScenario}
+          />
+
+          {/* Methodology & Source Acknowledgement */}
+          <MethodologyPanel />
+        </main>
+
+        <footer className="relative z-10 mt-6 border-t border-slate-400/12 bg-[#080D16] py-5">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6">
+            <span>
+              <strong className="font-display tracking-wider text-slate-300">CREASE</strong>{' '}
+              — Synthetic Cricket Performance Analytics (Team VC010 &bull; PS002)
+            </span>
+            <span>Seed 2027 &bull; 24 fictional players &bull; 48 T20/ODI records</span>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
+  )
+}
