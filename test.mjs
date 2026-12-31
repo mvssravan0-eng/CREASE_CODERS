@@ -57,3 +57,44 @@ assert.equal(get({format:'ODI',first:'1',second:'2'}).code,200)
 for(const query of [{strategy:'toString'},{format:'xyz'},{first:'1',second:'1'},{team:'Fake'},{role:'Batter',first:'3'}])assert.equal(get(query).code,400)
 assert.equal(get({},'POST').code,405)
 console.log('Coach checks passed:',checks,'strategy steps, 120 squad scenarios, API and tie cases')
+
+import {improvementPlan,simulate} from './src/engine/improvement.mjs'
+import improveApi from './api/improve.js'
+const unchanged=JSON.stringify(players)
+let boundaries=0
+for(const format of formats) for(const weights of [...Object.values(presets),{},blend(0),blend(100)]){
+  const options={format,weights}
+  const rows=analyze(options).rows
+  for(let i=1;i<rows.length;i++){
+    const args=[options,rows[i].id,rows[i-1].id]
+    const {targets,limits}=improvementPlan(...args)
+    for(const [key,n] of Object.entries(targets)){
+      if(n===null)assert(simulate(...args,{[key]:limits[key]}).margin<=0)
+      else {
+        assert(simulate(...args,{[key]:n}).margin>0)
+        assert(simulate(...args,{[key]:n-1}).margin<=0)
+      }
+      boundaries++
+    }
+  }
+}
+assert.equal(improvementPlan({},21,3).targets.runs,77)
+assert.equal(simulate({},21,3,{runs:76}).margin,-0.07)
+assert.equal(simulate({},21,3,{runs:77}).margin,0.12)
+assert.equal(simulate({},21,3,{runs:77,wickets:1,saved:2}).player.economy,6.62)
+assert.equal(improvementPlan({},3,21).targets.runs,0)
+assert.throws(()=>simulate({},1,2,{wickets:1}),RangeError)
+assert.throws(()=>simulate({team:'Kites'},21,3,{}),RangeError)
+assert.equal(JSON.stringify(players),unchanged)
+function request(query,method='GET'){
+ const res={status(n){this.code=n;return this},setHeader(){},json(data){this.body=data}}
+ improveApi({query,method},res)
+ return res
+}
+const pair={first:'21',second:'3'}
+assert.equal(request({...pair,runs:'77'}).body.projected.margin,0.12)
+assert.equal(request({...pair,weight_runs:'100',strategy:'Chase'}).code,200)
+assert.equal(request(pair,'POST').code,405)
+for(const invalid of [{first:'3'},{runs:'0.5'},{saved:'175'},{strategy:'constructor'},{weight_runs:'101'},{role:'Batter'},{first:['3']}])
+ assert.equal(request({...pair,...invalid}).code,400)
+console.log('Passed',boundaries,'improvement boundaries, combined scenarios and API validation')

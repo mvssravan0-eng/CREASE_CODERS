@@ -30,8 +30,8 @@ function normalize(pool,p,k){
   if(hi===lo)return 50
   return 100*(k==='economy'?hi-p[k]:p[k]-lo)/(hi-lo)
 }
-export function analyze({format='T20',role='All',team='All',weights=presets.Balanced,baseline=presets.Balanced}={}){
-  const pool=players.filter(p=>p.format===format)
+export function analyze({format='T20',role='All',team='All',weights=presets.Balanced,baseline=presets.Balanced}={},records=players){
+  const pool=records.filter(p=>p.format===format)
   function rank(w){
     let raw=keys.map(k=>Number.isFinite(+w[k])?Math.max(0,Math.min(100,+w[k])):0)
     const fallback=raw.every(v=>v===0)

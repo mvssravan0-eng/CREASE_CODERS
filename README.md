@@ -35,3 +35,20 @@ For a custom interface, call coach({format,team,role,weights,baseline}, [firstId
 Vercel GET /api/coach?format=T20&strategy=Defend&baseline=Balanced&first=3&second=24 returns the same insights for preset strategies. Optional team and role filters must match the engine names. For specific players pass both distinct IDs from the selected group. A plain Vite dev server only serves the local UI. Run npm test to check the handler locally.
 
 Demo with all T20 players. The first-place player changes from Birch to Cedar at 5% bowling and to Zephyr at 86%. Pin the 5% strategy, select 86%, then review who entered the XI.
+
+## Player improvement simulator
+
+Place the simulator directly after PlayerComparison in src/App.jsx on the frontend branch once this backend work is merged.
+
+```jsx
+import ImprovementSimulator from './starter/ImprovementSimulator.jsx'
+
+<ImprovementSimulator {...{format,team,role,weights}}
+  playerA={resolvedPlayerA} playerB={resolvedPlayerB} />
+```
+
+The lower-scoring member of the pair is the challenger. In a tie, the second player challenges the first. Changes reset with new players, filters or weights. Use improvementPlan(options, challengerId, rivalId) for independent minimum changes and simulate(options, challengerId, rivalId, {runs, wickets, saved}) for combinations. Zero means already ahead. Null means a strict lead is unavailable along that axis.
+
+GET /api/improve?first=21&second=3&runs=77 uses T20 Balanced by default. The first ID always identifies the challenger. Optional parameters include format, team, role, strategy, weight_runs, weight_strikeRate, weight_wickets, weight_economy, wickets and saved. Each weight override is 0–100. Use Vercel for the HTTP route. The React component calculates locally.
+
+These are hypothetical edits to the same ten matches. Balls faced and overs stay fixed. The model caps total runs at six per ball, total wickets at the smaller of balls bowled and ten per match, and runs prevented at runs conceded. These are simulation bounds, not claims about what is realistic in a game. Batters who did not bowl cannot add wickets or prevent runs. Both players are re-scored against the updated format pool. Only a strictly higher two-decimal score counts.
