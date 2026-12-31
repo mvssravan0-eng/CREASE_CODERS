@@ -116,7 +116,7 @@ export default function App() {
     } else if (scenario.weights) {
       setWeights({ ...scenario.weights })
     }
-    document.getElementById('whatif')?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById('whatif')?.scrollIntoView({ behavior: 'auto' })
   }
 
   const handleSwapPlayers = () => {
@@ -219,6 +219,8 @@ export default function App() {
           baselineName={baselineName}
           activePresetName={activePresetName}
           hasDeltaFromBaseline={hasDeltaFromBaseline}
+          records={allRecords}
+          formatPoolCount={formatPoolCount}
         />
 
         <main className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -313,7 +315,7 @@ export default function App() {
             avgStrikeRate={result.kpis.avgStrikeRate}
             onSelectPlayerA={(id) => {
               setPlayerAId(id)
-              document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+              document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
             }}
           />
 

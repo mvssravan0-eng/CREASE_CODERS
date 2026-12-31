@@ -51,6 +51,8 @@ export default function Header({
   baselineName = 'Balanced',
   activePresetName = 'Balanced',
   hasDeltaFromBaseline = false,
+  records = players,
+  formatPoolCount,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -92,14 +94,16 @@ export default function Header({
   }, [menuOpen])
 
   const { ranks, defend, chase, best } = useMemo(() => {
-    const ranks = analyze({ format }).rows
+    const balanced = analyze({ format }, records)
     return {
-      ranks,
-      defend: analyze({ format, weights: presets.Defend }).rows,
-      chase: analyze({ format, weights: presets.Chase }).rows,
-      best: [...ranks].sort((a, b) => b.strikeRate - a.strikeRate)[0],
+      ranks: balanced.rows,
+      defend: analyze({ format, weights: presets.Defend }, records).rows,
+      chase: analyze({ format, weights: presets.Chase }, records).rows,
+      best: balanced.kpis.bestStrikeRate,
     }
-  }, [format])
+  }, [format, records])
+
+  const poolCount = formatPoolCount ?? ranks.length
 
   const [leader, second] = ranks
   const isOdi = format === 'ODI'
@@ -157,7 +161,7 @@ export default function Header({
   ]
 
   const jump = (id) =>
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'auto' }))
 
   const openAngle = (section, preset = 'Balanced') => {
     onStory(preset)
@@ -318,7 +322,7 @@ export default function Header({
           className="mt-3.5 w-full rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#C8FF3D]/60"
         />
         <div className="crease-search-list mt-3 max-h-[48dvh] overflow-y-auto divide-y divide-slate-400/10">
-          {players
+          {records
             .filter(
               (p) =>
                 p.format === format &&
@@ -360,8 +364,8 @@ export default function Header({
                 <span className="text-[#C8FF3D]">{defend[0].name}</span> takes over on Defend
               </h1>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-[13px]">
-                Re-weight runs, strike rate, wickets, and economy live across 24 players in T20
-                and ODI, simulate exact head-to-head catch-up targets, or test your own player.
+                Re-weight runs, strike rate, wickets, and economy live across {poolCount} {format}{' '}
+                players (and ODI), simulate exact head-to-head catch-up targets, or test your own player.
               </p>
             </div>
 
@@ -369,7 +373,7 @@ export default function Header({
             <div className="grid grid-cols-3 gap-2.5">
               {[
                 { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#C8FF3D', preset: 'Balanced' },
-                { label: 'Chase #1', name: chase[0].name, val: `${chase[0].strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },
+                { label: 'Chase #1', name: chase[0].name, val: `${chase[0].score.toFixed(2)} • ${chase[0].strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },
                 { label: 'Defend #1', name: defend[0].name, val: defend[0].score.toFixed(2), color: '#F59E0B', preset: 'Defend' },
               ].map((s) => (
                 <button
@@ -419,11 +423,16 @@ export default function Header({
             className="crease-spotlight-photo group cursor-pointer text-left lg:col-span-5"
           >
             <img src={heroImage} alt={`${format} cricket analytics spotlight`} />
-            <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3">
-              <span className="rounded-md border border-[#C8FF3D]/35 bg-[#080D16]/80 px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-[#C8FF3D] backdrop-blur-sm">
-                {format} Edition
-              </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-[#080D16]/75 text-white transition-colors group-hover:border-[#C8FF3D]/50 group-hover:text-[#C8FF3D]">
+            <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-md border border-[#C8FF3D]/35 bg-[#080D16]/80 px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-[#C8FF3D] backdrop-blur-sm">
+                  {format} Edition
+                </span>
+                <span className="rounded-md border border-white/15 bg-[#080D16]/75 px-2 py-0.5 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+                  Illustrative match preview • Synthetic dataset
+                </span>
+              </div>
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-[#080D16]/75 text-white transition-colors group-hover:border-[#C8FF3D]/50 group-hover:text-[#C8FF3D]">
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </div>

@@ -6,7 +6,10 @@ for(const format of formats)for(const team of ['All',...teams])for(const role of
  assert.equal(rows.length,(team==='All'?4:1)*(role==='All'?6:2))
  assert(rows.every((p,i)=>p.score>=0&&p.score<=100&&(!i||p.score<=rows[i-1].score)))
  assert.equal(kpis.top.rank,1)
+ assert.deepEqual(kpis.top,rows[0])
+ assert.equal(kpis.bestStrikeRate.strikeRate,Math.max(...rows.map(p=>p.strikeRate)))
  if(role==='Batter')assert.equal(kpis.bestEconomy,null)
+ else assert.equal(kpis.bestEconomy.economy,Math.min(...rows.filter(p=>p.overs>0).map(p=>p.economy)))
 }
 assert(analyze({weights:{}}).fallback)
 assert.equal(analyze({weights:{economy:100}}).rows[0].score,100)

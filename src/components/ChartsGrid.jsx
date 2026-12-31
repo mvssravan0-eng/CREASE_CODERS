@@ -243,7 +243,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
 
         <div className="min-h-[300px] flex-1 w-full">
           <ResponsiveContainer width="100%" height="100%" minHeight={300}>
-            <ScatterChart margin={{ top: 12, right: 16, left: -6, bottom: 16 }}>
+            <ScatterChart margin={{ top: 12, right: 16, left: 10, bottom: 18 }}>
               <CartesianGrid stroke="rgba(148,163,184,0.1)" />
               <XAxis
                 type="number"
@@ -268,6 +268,15 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
                 tick={{ fill: '#94A3B8', fontSize: 11 }}
                 axisLine={{ stroke: 'rgba(148,163,184,0.18)' }}
                 tickLine={false}
+                label={{
+                  value: 'Strike Rate',
+                  angle: -90,
+                  position: 'insideLeft',
+                  offset: 0,
+                  fill: '#64748B',
+                  fontSize: 11,
+                  style: { textAnchor: 'middle' },
+                }}
               />
               <ZAxis type="number" dataKey="score" range={[55, 290]} name="Score" />
               <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: '3 3', stroke: '#475569' }} />

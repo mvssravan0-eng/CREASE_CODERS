@@ -99,7 +99,7 @@ export default function FormatComparison({ team, role, weights, records, onSelec
 
   const handleInspect = (id) => {
     onSelectPlayerA?.(id)
-    document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
   }
 
   return (

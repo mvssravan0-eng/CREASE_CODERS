@@ -80,73 +80,73 @@ export default function StrategyLab({
         </div>
       </div>
 
-      {/* Filters + Actions */}
-      <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7">
-          {/* Format */}
-          <label className="block">
-            <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              <Filter className="h-3 w-3" /> Format
-            </span>
-            <select
-              value={format}
-              onChange={(e) => onFormatChange(e.target.value)}
-              className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
-            >
-              {formats.map((f) => (
-                <option key={f} value={f} className="bg-[#0D1522]">
-                  {f}
-                </option>
-              ))}
-            </select>
-          </label>
+      {/* Filters */}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Format */}
+        <label className="block">
+          <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            <Filter className="h-3 w-3" /> Format
+          </span>
+          <select
+            value={format}
+            onChange={(e) => onFormatChange(e.target.value)}
+            className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
+          >
+            {formats.map((f) => (
+              <option key={f} value={f} className="bg-[#0D1522]">
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          {/* Team */}
-          <label className="block">
-            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Team
-            </span>
-            <select
-              value={team}
-              onChange={(e) => onTeamChange(e.target.value)}
-              className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
-            >
-              <option value="All" className="bg-[#0D1522]">All Teams</option>
-              {teams.map((t) => (
-                <option key={t} value={t} className="bg-[#0D1522]">
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
+        {/* Team */}
+        <label className="block">
+          <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Team
+          </span>
+          <select
+            value={team}
+            onChange={(e) => onTeamChange(e.target.value)}
+            className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
+          >
+            <option value="All" className="bg-[#0D1522]">All Teams</option>
+            {teams.map((t) => (
+              <option key={t} value={t} className="bg-[#0D1522]">
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          {/* Role */}
-          <label className="block">
-            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Player Role
-            </span>
-            <select
-              value={role}
-              onChange={(e) => onRoleChange(e.target.value)}
-              className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
-            >
-              <option value="All" className="bg-[#0D1522]">All Roles</option>
-              {roles.map((r) => (
-                <option key={r} value={r} className="bg-[#0D1522]">
-                  {r}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        {/* Role */}
+        <label className="block">
+          <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Player Role
+          </span>
+          <select
+            value={role}
+            onChange={(e) => onRoleChange(e.target.value)}
+            className="w-full cursor-pointer rounded-lg border border-slate-400/15 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
+          >
+            <option value="All" className="bg-[#0D1522]">All Roles</option>
+            {roles.map((r) => (
+              <option key={r} value={r} className="bg-[#0D1522]">
+                {r}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-        {/* Baseline & Reset Buttons */}
-        <div className="no-print flex flex-wrap items-center gap-2 lg:col-span-5 lg:justify-end">
+      {/* Balanced Action Toolbar */}
+      <div className="no-print mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-400/10 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
           {onOpenTestPlayer && (
             <button
               type="button"
               onClick={onOpenTestPlayer}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#C8FF3D]/40 bg-[#C8FF3D]/12 px-3 py-2 text-xs font-semibold text-[#C8FF3D] transition-colors hover:bg-[#C8FF3D]/20"
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C8FF3D]/40 bg-[#C8FF3D]/12 px-3 py-2 text-xs font-semibold text-[#C8FF3D] transition-colors hover:bg-[#C8FF3D]/20"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Test Player{customCount > 0 ? ` (${customCount})` : ''}
@@ -156,35 +156,16 @@ export default function StrategyLab({
             <button
               type="button"
               onClick={onPrintBrief}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
             >
               <Printer className="h-3.5 w-3.5" />
               Print Brief
             </button>
           )}
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Clear Filters
-            </button>
-          )}
-          {hasDeltaFromBaseline && (
-            <button
-              type="button"
-              onClick={onRevertToBaseline}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
-            >
-              Revert to {baselineName}
-            </button>
-          )}
           <button
             type="button"
             onClick={onCopyLink}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
+            className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
           >
             {shareCopied ? (
               <>
@@ -198,10 +179,32 @@ export default function StrategyLab({
               </>
             )}
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Clear Filters
+            </button>
+          )}
+          {hasDeltaFromBaseline && (
+            <button
+              type="button"
+              onClick={onRevertToBaseline}
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
+            >
+              Revert to {baselineName}
+            </button>
+          )}
           <button
             type="button"
             onClick={onPinBaseline}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3 py-2 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/20"
+            className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3 py-2 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/20"
           >
             <Pin className="h-3.5 w-3.5" />
             Pin Current Strategy

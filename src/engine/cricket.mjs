@@ -54,6 +54,7 @@ export function analyze({format='T20',role='All',team='All',weights=presets.Bala
     const changes=keys.map((key,i)=>({key,label:labels[i],points:+(p.contributions[key]-old.contributions[key]).toFixed(2)})).sort((a,b)=>Math.abs(b.points)-Math.abs(a.points))
     return {...p,oldScore:old.score,oldRank:old.rank,delta:old.rank-p.rank,changes}
   })
-  const bowlers=rows.filter(p=>p.overs).sort((a,b)=>a.economy-b.economy)
-  return {...current,rows,kpis:{top:rows[0]??null,avgStrikeRate:rows.length?+(rows.reduce((n,p)=>n+p.strikeRate,0)/rows.length).toFixed(2):null,bestEconomy:bowlers[0]??null}}
+  const bowlers=rows.filter(p=>p.overs).sort((a,b)=>a.economy-b.economy||a.id-b.id)
+  const strikers=[...rows].sort((a,b)=>b.strikeRate-a.strikeRate||a.id-b.id)
+  return {...current,rows,kpis:{top:rows[0]??null,avgStrikeRate:rows.length?+(rows.reduce((n,p)=>n+p.strikeRate,0)/rows.length).toFixed(2):null,bestStrikeRate:strikers[0]??null,bestEconomy:bowlers[0]??null}}
 }

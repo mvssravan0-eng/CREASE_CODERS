@@ -27,6 +27,7 @@ function DeltaBadge({ delta }) {
 export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCount = 24 }) {
   const top = kpis?.top
   const bestEcon = kpis?.bestEconomy
+  const bestSR = kpis?.bestStrikeRate
   const avgSR = kpis?.avgStrikeRate
 
   const roleCounts = rows.reduce(
@@ -79,10 +80,10 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
               runs / 100b
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
-            <span>{format} simple player mean</span>
-            <span className="tabular-nums text-slate-300">
-              {top ? `Top: ${top.strikeRate.toFixed(1)}` : '—'}
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-400">
+            <span className="shrink-0">{format} simple player mean</span>
+            <span className="truncate tabular-nums text-slate-300" title={bestSR ? `${bestSR.name}: ${bestSR.strikeRate.toFixed(2)} SR` : undefined}>
+              {bestSR ? `Top: ${bestSR.name} (${bestSR.strikeRate.toFixed(1)})` : '—'}
             </span>
           </div>
         </>

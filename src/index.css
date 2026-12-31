@@ -27,8 +27,13 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background-color: var(--bg-canvas);
+}
+
+main section[id],
+main div[id] {
+  scroll-margin-top: 76px;
 }
 
 body {

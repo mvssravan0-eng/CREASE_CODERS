@@ -287,7 +287,7 @@ export default function Leaderboard({
                       type="button"
                       onClick={() => {
                         onSelectPlayerA(p.id)
-                        document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+                        document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
                       }}
                       title={`Load ${p.name} as Player A`}
                       className={`cursor-pointer rounded border px-2 py-1 font-display text-[10px] font-bold transition-colors ${
@@ -302,7 +302,7 @@ export default function Leaderboard({
                       type="button"
                       onClick={() => {
                         onSelectPlayerB(p.id)
-                        document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+                        document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
                       }}
                       title={`Load ${p.name} as Player B`}
                       className={`cursor-pointer rounded border px-2 py-1 font-display text-[10px] font-bold transition-colors ${
@@ -402,7 +402,7 @@ export default function Leaderboard({
                               type="button"
                               onClick={() => {
                                 onSelectPlayerA(p.id)
-                                document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+                                document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
                               }}
                               className="cursor-pointer inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[#C8FF3D]/40 bg-[#C8FF3D]/10 py-1.5 text-[11px] font-semibold text-[#C8FF3D] hover:bg-[#C8FF3D]/20"
                             >
@@ -412,7 +412,7 @@ export default function Leaderboard({
                               type="button"
                               onClick={() => {
                                 onSelectPlayerB(p.id)
-                                document.getElementById('compare')?.scrollIntoView({ behavior: 'smooth' })
+                                document.getElementById('compare')?.scrollIntoView({ behavior: 'auto' })
                               }}
                               className="cursor-pointer inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 py-1.5 text-[11px] font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/20"
                             >
