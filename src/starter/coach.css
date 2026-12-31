@@ -1,0 +1,14 @@
+.coach-lab{color:#eff6fc;background:#111c29;border:1px solid #324455;padding:22px;border-radius:16px;margin:16px 0}
+.coach-top,.coach-axis{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.coach-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.coach-grid>div{min-width:0}
+.coach-lab h3{font-size:17px;color:#c0f86a;font-weight:bold;margin-top:15px}
+.coach-lab p,.coach-top span,.coach-axis span,.coach-lab small{font-size:14px;color:#bfccda;margin:8px 0}
+.coach-track,.coach-stops,.coach-group div{display:flex;gap:4px}
+.coach-track{height:12px;border-radius:5px;overflow:hidden;margin-top:18px}
+.coach-stops,.coach-group div{flex-wrap:wrap;gap:7px}
+.coach-group{margin-top:12px;font-size:14px}
+.coach-group span{display:inline-block;padding:4px 9px;background:#1d3346;border-radius:5px;margin-top:4px}
+.coach-stops button{cursor:pointer;border:1px solid #486270;border-radius:8px;padding:8px;font-size:14px}
+.coach-stops button:hover,.coach-stops button[aria-pressed=true]{background:#c0f86a;color:#0c1920}
+@media(max-width:760px){.coach-grid{grid-template-columns:1fr;gap:0}}

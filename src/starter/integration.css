@@ -1,0 +1,7 @@
+.analytics-extension .improve-box,.analytics-extension .coach-lab{margin:0;background:#0d1522;border-color:rgba(148,163,184,.15);font-family:inherit}
+.analytics-extension h2{font-family:var(--font-display,inherit);font-size:20px;font-weight:700;letter-spacing:-.025em}
+.analytics-extension .coach-lab h3,.analytics-extension .improve-box button{color:#c8ff3d}
+.analytics-extension .coach-group span{background:#152235;color:#cbd5e1}
+.analytics-extension .improve-box button,.analytics-extension .coach-stops button{background:#101c2c;border:1px solid #334155;border-radius:8px}
+.analytics-extension .coach-stops button[aria-pressed=true]{background:#c8ff3d;color:#080d16}
+.analytics-extension .improve-score{background:#080d16}

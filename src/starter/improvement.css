@@ -1,0 +1,15 @@
+.improve-box{background:#111c29;color:#eef5ff;border:1px solid #33455c;border-radius:16px;margin:16px 0;padding:20px;font-size:16px}
+.improve-title,.improve-line label div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.improve-box h2{font-size:22px;font-weight:700}
+.improve-box p,.improve-box small,.improve-box span{font-size:14px;color:#bfd0e2;margin:10px 0}
+.improve-cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+.improve-line{padding:10px 0;border-top:1px solid #314153}
+.improve-box .improve-line label{display:block;margin:0 0 4px}
+.improve-box input{width:100%;accent-color:#bcf66a;cursor:pointer}
+.improve-box button{padding:7px 12px;color:#bcf66a;border-radius:8px;border:1px solid #455875;cursor:pointer;font-size:14px;background:#152738}
+.improve-box button:hover{border-color:#bcf66a}
+.improve-score{border-radius:12px;background:#0a1420;padding:20px;font-variant-numeric:tabular-nums}
+.improve-score strong{display:block;font-size:28px;margin-bottom:10px}
+.improve-bar{height:9px;border-radius:6px;background:#2d4054;overflow:hidden;margin-bottom:12px}
+.improve-bar div{height:100%}
+@media(max-width:720px){.improve-cols{grid-template-columns:1fr;gap:10px}}

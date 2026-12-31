@@ -19,3 +19,82 @@ assert(pinned.rows.every(p=>p.delta===0 && p.score===p.oldScore))
 assert(analyze({role:'Batter',weights:{wickets:100}}).rows.every(p=>p.rank===1 && p.score===0))
 assert.equal(analyze({weights:presets.Defend}).kpis.top.name,'Zephyr')
 assert.equal(analyze({weights:presets.Defend}).kpis.top.delta,2)
+
+import {coach,blend} from './src/engine/coach.mjs'
+import handler from './api/coach.js'
+let checks=0
+for(const format of formats) for(const team of ['All',...teams]) for(const role of ['All',...roles]){
+ const opts={format,team,role}
+ const report=coach(opts)
+ const sequence=report.segments.flatMap(s=>Array(s.end-s.start+1).fill(s.leaders))
+ assert.equal(sequence.length,101)
+ for(let i=0;i<=100;i++){
+   const actual=analyze({...opts,weights:blend(i)}).rows.filter(p=>p.rank===1).map(p=>p.name)
+   assert.deepEqual(sequence[i],actual)
+   checks++
+ }
+ for(const weights of Object.values(presets)){
+   const {xi,duel}=coach({...opts,weights,baseline:weights})
+   assert.equal(xi.entrants.length,0)
+   assert.deepEqual(xi.groups.map(g=>g.selected.length),[4,3,4])
+   assert.equal(new Set(xi.groups.flatMap(g=>g.selected.map(p=>p.id))).size,11)
+   const pool=analyze({format,weights}).rows
+   for(const g of xi.groups)assert.deepEqual(g.selected.map(p=>p.id),pool.filter(p=>p.role===g.role).slice(0,g.selected.length).map(p=>p.id))
+   assert(Math.abs(duel.drivers.reduce((n,d)=>n+d.points,0)-duel.margin)<.031)
+ }
+}
+assert.equal(coach({role:'Batter',weights:blend(100)}).noSignal,true)
+assert.equal(coach({role:'Batter',weights:blend(100)}).duel.winner,null)
+assert.throws(()=>blend(-1),RangeError)
+assert.deepEqual(coach().segments.map(s=>s.start),[0,5,86])
+function get(query,method='GET'){
+ const res={status(n){this.code=n;return this},setHeader(){},json(data){this.body=data}}
+ handler({query,method},res)
+ return res
+}
+assert.equal(get({strategy:'Defend'}).body.leaders[0],'Zephyr')
+assert.equal(get({format:'ODI',first:'1',second:'2'}).code,200)
+for(const query of [{strategy:'toString'},{format:'xyz'},{first:'1',second:'1'},{team:'Fake'},{role:'Batter',first:'3'}])assert.equal(get(query).code,400)
+assert.equal(get({},'POST').code,405)
+console.log('Coach checks passed:',checks,'strategy steps, 120 squad scenarios, API and tie cases')
+
+import {improvementPlan,simulate} from './src/engine/improvement.mjs'
+import improveApi from './api/improve.js'
+const unchanged=JSON.stringify(players)
+let boundaries=0
+for(const format of formats) for(const weights of [...Object.values(presets),{},blend(0),blend(100)]){
+  const options={format,weights}
+  const rows=analyze(options).rows
+  for(let i=1;i<rows.length;i++){
+    const args=[options,rows[i].id,rows[i-1].id]
+    const {targets,limits}=improvementPlan(...args)
+    for(const [key,n] of Object.entries(targets)){
+      if(n===null)assert(simulate(...args,{[key]:limits[key]}).margin<=0)
+      else {
+        assert(simulate(...args,{[key]:n}).margin>0)
+        assert(simulate(...args,{[key]:n-1}).margin<=0)
+      }
+      boundaries++
+    }
+  }
+}
+assert.equal(improvementPlan({},21,3).targets.runs,77)
+assert.equal(simulate({},21,3,{runs:76}).margin,-0.07)
+assert.equal(simulate({},21,3,{runs:77}).margin,0.12)
+assert.equal(simulate({},21,3,{runs:77,wickets:1,saved:2}).player.economy,6.62)
+assert.equal(improvementPlan({},3,21).targets.runs,0)
+assert.throws(()=>simulate({},1,2,{wickets:1}),RangeError)
+assert.throws(()=>simulate({team:'Kites'},21,3,{}),RangeError)
+assert.equal(JSON.stringify(players),unchanged)
+function request(query,method='GET'){
+ const res={status(n){this.code=n;return this},setHeader(){},json(data){this.body=data}}
+ improveApi({query,method},res)
+ return res
+}
+const pair={first:'21',second:'3'}
+assert.equal(request({...pair,runs:'77'}).body.projected.margin,0.12)
+assert.equal(request({...pair,weight_runs:'100',strategy:'Chase'}).code,200)
+assert.equal(request(pair,'POST').code,405)
+for(const invalid of [{first:'3'},{runs:'0.5'},{saved:'175'},{strategy:'constructor'},{weight_runs:'101'},{role:'Batter'},{first:['3']}])
+ assert.equal(request({...pair,...invalid}).code,400)
+console.log('Passed',boundaries,'improvement boundaries, combined scenarios and API validation')
