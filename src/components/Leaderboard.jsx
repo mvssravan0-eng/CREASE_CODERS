@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   GitCompare,
+  Download,
 } from 'lucide-react'
 import {
   METRIC_KEYS,
@@ -48,6 +49,7 @@ export default function Leaderboard({
   playerBId,
   onSelectPlayerA,
   onSelectPlayerB,
+  onExportCsv,
 }) {
   const [query, setQuery] = useState('')
   const [expandedId, setExpandedId] = useState(null)
@@ -107,6 +109,17 @@ export default function Leaderboard({
               className="w-48 rounded-lg border border-slate-400/15 bg-[#080D16] py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 outline-none transition-colors focus:border-[#C8FF3D]/60 sm:w-56"
             />
           </div>
+
+          {onExportCsv && (
+            <button
+              type="button"
+              onClick={onExportCsv}
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          )}
         </div>
       </div>
 

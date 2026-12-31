@@ -8,25 +8,32 @@ import Header from './components/Header.jsx'
 import KpiStrip from './components/KpiStrip.jsx'
 import StrategyLab from './components/StrategyLab.jsx'
 import ChartsGrid from './components/ChartsGrid.jsx'
+import GroupBreakdown from './components/GroupBreakdown.jsx'
 import Leaderboard from './components/Leaderboard.jsx'
 import PlayerComparison from './components/PlayerComparison.jsx'
+import FormatComparison from './components/FormatComparison.jsx'
 import WhatIfEngine from './components/WhatIfEngine.jsx'
 import MethodologyPanel from './components/MethodologyPanel.jsx'
 import { METRIC_KEYS, detectPresetName } from './utils/format.js'
+import { parseScenarioParams, buildScenarioUrl, buildLeaderboardCsv } from './utils/scenario.js'
 
 export default function App() {
-  const [format, setFormat] = useState('T20')
-  const [team, setTeam] = useState('All')
-  const [role, setRole] = useState('All')
-  const [weights, setWeights] = useState(() => ({ ...presets.Balanced }))
+  const [initialScenario] = useState(() => parseScenarioParams(window.location.search))
+  const [format, setFormat] = useState(initialScenario.format)
+  const [team, setTeam] = useState(initialScenario.team)
+  const [role, setRole] = useState(initialScenario.role)
+  const [weights, setWeights] = useState(() => ({ ...initialScenario.weights }))
   const [baseline, setBaseline] = useState(() => ({ ...presets.Balanced }))
-  const [playerAId, setPlayerAId] = useState(null)
-  const [playerBId, setPlayerBId] = useState(null)
+  const [playerAId, setPlayerAId] = useState(initialScenario.playerAId)
+  const [playerBId, setPlayerBId] = useState(initialScenario.playerBId)
   const [pinNotice, setPinNotice] = useState(null)
+  const [shareCopied, setShareCopied] = useState(false)
   const pinTimerRef = useRef(null)
+  const shareTimerRef = useRef(null)
 
   useEffect(() => () => {
     window.clearTimeout(pinTimerRef.current)
+    window.clearTimeout(shareTimerRef.current)
   }, [])
 
   const formatPoolCount = useMemo(
@@ -103,6 +110,64 @@ export default function App() {
     if (!resolvedPlayerA || !resolvedPlayerB) return
     setPlayerAId(resolvedPlayerB.id)
     setPlayerBId(resolvedPlayerA.id)
+  }
+
+  const handleCopyLink = async () => {
+    const url = buildScenarioUrl(window.location.href, {
+      format,
+      team,
+      role,
+      weights,
+      playerAId: resolvedPlayerA?.id ?? null,
+      playerBId: resolvedPlayerB?.id ?? null,
+    })
+    let copied = false
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url)
+        copied = true
+      } catch {
+        copied = false
+      }
+    }
+    if (!copied) {
+      const textarea = document.createElement('textarea')
+      textarea.value = url
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      copied = document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+    if (copied) {
+      setShareCopied(true)
+      setPinNotice('Copied shareable scenario link')
+      window.clearTimeout(shareTimerRef.current)
+      window.clearTimeout(pinTimerRef.current)
+      shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2200)
+      pinTimerRef.current = window.setTimeout(() => setPinNotice(null), 2600)
+    }
+  }
+
+  const handleExportCsv = () => {
+    const csv = buildLeaderboardCsv(result.rows, {
+      format,
+      team,
+      role,
+      shares: result.shares,
+    })
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const href = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    link.href = href
+    link.download = `crease-${slug(format)}-${slug(team)}-${slug(role)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000)
   }
 
   return (
@@ -186,6 +251,8 @@ export default function App() {
             onPinBaseline={handlePinBaseline}
             onRevertToBaseline={handleRevertToBaseline}
             onResetFilters={handleResetFilters}
+            onCopyLink={handleCopyLink}
+            shareCopied={shareCopied}
           />
 
           {/* Weighted Stacked Bar + Scatter Plot */}
@@ -199,6 +266,16 @@ export default function App() {
             }}
           />
 
+          {/* Role & Team Breakdown */}
+          <GroupBreakdown
+            format={format}
+            team={team}
+            role={role}
+            weights={weights}
+            onTeamChange={setTeam}
+            onRoleChange={setRole}
+          />
+
           {/* Animated Leaderboard */}
           <Leaderboard
             rows={result.rows}
@@ -207,6 +284,7 @@ export default function App() {
             playerBId={resolvedPlayerB?.id}
             onSelectPlayerA={setPlayerAId}
             onSelectPlayerB={setPlayerBId}
+            onExportCsv={handleExportCsv}
           />
 
           {/* Player Comparison + Grouped Bar Chart */}
@@ -227,6 +305,14 @@ export default function App() {
               first={resolvedPlayerA?.id} second={resolvedPlayerB?.id}
               onWeights={setWeights} />
           </div>
+
+          {/* Cross-Format T20 vs ODI Consistency */}
+          <FormatComparison
+            team={team}
+            role={role}
+            weights={weights}
+            onSelectPlayerA={setPlayerAId}
+          />
 
           {/* What-If Scenario Engine */}
           <WhatIfEngine
