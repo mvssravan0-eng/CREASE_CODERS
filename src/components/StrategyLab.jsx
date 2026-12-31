@@ -1,4 +1,4 @@
-import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter, Link2, Check } from 'lucide-react'
+import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter, Link2, Check, UserPlus, Printer } from 'lucide-react'
 import { METRIC_KEYS, METRIC_META, formatPct } from '../utils/format.js'
 
 const PRESET_ORDER = ['Balanced', 'Chase', 'Defend', 'Custom']
@@ -27,6 +27,9 @@ export default function StrategyLab({
   onResetFilters,
   onCopyLink,
   shareCopied = false,
+  onOpenTestPlayer,
+  customCount = 0,
+  onPrintBrief,
 }) {
   const isFiltered = team !== 'All' || role !== 'All'
 
@@ -138,7 +141,27 @@ export default function StrategyLab({
         </div>
 
         {/* Baseline & Reset Buttons */}
-        <div className="flex flex-wrap items-center gap-2 lg:col-span-5 lg:justify-end">
+        <div className="no-print flex flex-wrap items-center gap-2 lg:col-span-5 lg:justify-end">
+          {onOpenTestPlayer && (
+            <button
+              type="button"
+              onClick={onOpenTestPlayer}
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#C8FF3D]/40 bg-[#C8FF3D]/12 px-3 py-2 text-xs font-semibold text-[#C8FF3D] transition-colors hover:bg-[#C8FF3D]/20"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              Test Player{customCount > 0 ? ` (${customCount})` : ''}
+            </button>
+          )}
+          {onPrintBrief && (
+            <button
+              type="button"
+              onClick={onPrintBrief}
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print Brief
+            </button>
+          )}
           {isFiltered && (
             <button
               type="button"

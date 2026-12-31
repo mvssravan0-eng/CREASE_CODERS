@@ -5,18 +5,19 @@ import './improvement.css'
 const empty = {runs:0,wickets:0,saved:0}
 const labels = {runs:'Extra runs',wickets:'Extra wickets',saved:'Runs prevented'}
 
-export default function ImprovementSimulator({format,team,role,weights,playerA,playerB}) {
+export default function ImprovementSimulator({format,team,role,weights,playerA,playerB,records}) {
   if (!playerA || !playerB || playerA.id===playerB.id) return null
   const [first,second]=playerA.score<playerB.score?[playerA.id,playerB.id]:[playerB.id,playerA.id]
   const options={format,team,role,weights}
-  return <Experiment key={JSON.stringify([options,first,second])} {...{options,first,second}}/>
+  const recordsKey=records?records.map(p=>p.id+'-'+p.format).join(','):'base'
+  return <Experiment key={JSON.stringify([options,first,second,recordsKey])} {...{options,first,second,records}}/>
 }
 
-function Experiment({options,first,second}) {
+function Experiment({options,first,second,records}) {
   const [changes,set]=useState(empty)
-  const plan=useMemo(()=>improvementPlan(options,first,second),[options,first,second])
+  const plan=useMemo(()=>improvementPlan(options,first,second,records),[options,first,second,records])
   const {player,rival,limits,targets}=plan
-  const result=simulate(options,first,second,changes)
+  const result=simulate(options,first,second,changes,records)
   const {margin}=result
   const status=margin===0?'Tied':(margin>0?'Ahead by ':'Behind by ')+Math.abs(margin).toFixed(2)
   return <section className="improve-box">

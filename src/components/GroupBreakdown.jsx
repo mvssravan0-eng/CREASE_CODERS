@@ -55,14 +55,15 @@ export default function GroupBreakdown({
   team,
   role,
   weights,
+  records,
   onTeamChange,
   onRoleChange,
 }) {
   const [groupBy, setGroupBy] = useState('role')
 
   const fullPool = useMemo(
-    () => analyze({ format, team: 'All', role: 'All', weights }).rows,
-    [format, weights],
+    () => analyze({ format, team: 'All', role: 'All', weights }, records).rows,
+    [format, weights, records],
   )
 
   const groups = useMemo(() => {

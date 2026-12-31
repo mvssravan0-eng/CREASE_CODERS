@@ -2,9 +2,9 @@ import {useMemo} from 'react'
 import {coach,blend} from '../engine/coach.mjs'
 import './coach.css'
 
-export default function CoachPanel({format,team,role,weights,baseline,first,second,onWeights}) {
-  const report=useMemo(()=>coach({format,team,role,weights,baseline},[first,second]),
-    [format,team,role,weights,baseline,first,second])
+export default function CoachPanel({format,team,role,weights,baseline,first,second,onWeights,records,poolCount=24}) {
+  const report=useMemo(()=>coach({format,team,role,weights,baseline},[first,second],records),
+    [format,team,role,weights,baseline,first,second,records])
   const {xi,duel,segments,biggestRise,noSignal,leaders}=report
   const clamp = v => (Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : 0)
   const [r, sr, w, ec] = ['runs', 'strikeRate', 'wickets', 'economy'].map(k => clamp(weights[k]))
@@ -35,7 +35,7 @@ export default function CoachPanel({format,team,role,weights,baseline,first,seco
       </div>
       <div>
         <h3>Recommended XI</h3>
-        <p>All 24 {format} players · Current weights · Team and role filters excluded to fill all 11 slots.</p>
+        <p>All {poolCount} {format} players · Current weights · Team and role filters excluded to fill all 11 slots.</p>
         {xi.groups.map(group=><div key={group.role} className="coach-group">
           <b>{group.role} × {group.selected.length}</b>
           <div>{group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' points'}>{p.name}{xi.entrants.includes(p.name)?' +':''}</span>)}</div>
