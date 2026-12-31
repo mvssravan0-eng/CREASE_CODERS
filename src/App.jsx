@@ -17,12 +17,14 @@ import MethodologyPanel from './components/MethodologyPanel.jsx'
 import TestPlayerModal from './components/TestPlayerModal.jsx'
 import { METRIC_KEYS, detectPresetName } from './utils/format.js'
 import { parseScenarioParams, buildScenarioUrl, buildLeaderboardCsv } from './utils/scenario.js'
+import { DATASET_SAMPLE_CSV, parseDatasetCsv } from './utils/customPlayers.js'
 
 export default function App() {
   const [initialScenario] = useState(() => parseScenarioParams(window.location.search))
   const [format, setFormat] = useState(initialScenario.format)
   const [team, setTeam] = useState(initialScenario.team)
   const [role, setRole] = useState(initialScenario.role)
+  const [normalization, setNormalization] = useState(initialScenario.normalization)
   const [weights, setWeights] = useState(() => ({ ...initialScenario.weights }))
   const [baseline, setBaseline] = useState(() => ({ ...presets.Balanced }))
   const [playerAId, setPlayerAId] = useState(initialScenario.playerAId)
@@ -30,6 +32,8 @@ export default function App() {
   const [pinNotice, setPinNotice] = useState(null)
   const [shareCopied, setShareCopied] = useState(false)
   const [customPlayers, setCustomPlayers] = useState([])
+  const [uploadedDataset, setUploadedDataset] = useState(null)
+  const [datasetNotice, setDatasetNotice] = useState(null)
   const [testModalOpen, setTestModalOpen] = useState(false)
   const pinTimerRef = useRef(null)
   const shareTimerRef = useRef(null)
@@ -39,9 +43,16 @@ export default function App() {
     window.clearTimeout(shareTimerRef.current)
   }, [])
 
+  const baseRecords = uploadedDataset ? uploadedDataset.records : players
+
   const allRecords = useMemo(
-    () => (customPlayers.length ? [...players, ...customPlayers] : players),
-    [customPlayers],
+    () => (customPlayers.length ? [...baseRecords, ...customPlayers] : baseRecords),
+    [baseRecords, customPlayers],
+  )
+
+  const activeTeams = useMemo(
+    () => (uploadedDataset ? [...new Set(allRecords.map((p) => p.team))] : teams),
+    [uploadedDataset, allRecords],
   )
 
   const nextCustomId = useMemo(
@@ -55,13 +66,13 @@ export default function App() {
   )
 
   const result = useMemo(
-    () => analyze({ format, team, role, weights, baseline }, allRecords),
-    [format, team, role, weights, baseline, allRecords],
+    () => analyze({ format, team, role, weights, baseline, normalization }, allRecords),
+    [format, team, role, weights, baseline, normalization, allRecords],
   )
 
   const baselineResult = useMemo(
-    () => analyze({ format, team, role, weights: baseline, baseline }, allRecords),
-    [format, team, role, baseline, allRecords],
+    () => analyze({ format, team, role, weights: baseline, baseline, normalization }, allRecords),
+    [format, team, role, baseline, normalization, allRecords],
   )
 
   const activePresetName = detectPresetName(weights, presets)
@@ -131,6 +142,7 @@ export default function App() {
       team,
       role,
       weights,
+      normalization,
       playerAId: resolvedPlayerA?.id ?? null,
       playerBId: resolvedPlayerB?.id ?? null,
     })
@@ -207,6 +219,55 @@ export default function App() {
     window.print()
   }
 
+  const handleLoadDatasetCsv = (file) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const parsed = parseDatasetCsv(String(reader.result ?? ''))
+      if (!parsed.records.length) {
+        setDatasetNotice({ type: 'error', text: parsed.errors.join(' ') })
+        return
+      }
+      setUploadedDataset({ name: file.name, records: parsed.records })
+      setCustomPlayers([])
+      setTeam('All')
+      setRole('All')
+      setPlayerAId(null)
+      setPlayerBId(null)
+      if (!parsed.records.some((r) => r.format === format)) {
+        setFormat(parsed.records[0].format)
+      }
+      const smallCount = parsed.records.filter((r) => r.smallSample).length
+      const summary = `Loaded ${file.name}: ${parsed.records.length} records (${smallCount} small-sample <5 matches).`
+      setDatasetNotice({
+        type: parsed.errors.length ? 'error' : 'ok',
+        text: parsed.errors.length ? `${summary} Skipped: ${parsed.errors.join(' ')}` : summary,
+      })
+    }
+    reader.readAsText(file)
+  }
+
+  const handleDownloadSampleCsv = () => {
+    const blob = new Blob([DATASET_SAMPLE_CSV], { type: 'text/csv;charset=utf-8;' })
+    const href = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = href
+    link.download = 'crease-sample-match-data.csv'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+
+  const handleResetDataset = () => {
+    setUploadedDataset(null)
+    setCustomPlayers([])
+    setTeam('All')
+    setRole('All')
+    setPlayerAId(null)
+    setPlayerBId(null)
+    setDatasetNotice({ type: 'ok', text: 'Restored Synthetic Dataset (Seed 2027 • 48 records).' })
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
@@ -221,6 +282,7 @@ export default function App() {
           hasDeltaFromBaseline={hasDeltaFromBaseline}
           records={allRecords}
           formatPoolCount={formatPoolCount}
+          normalization={normalization}
         />
 
         <main className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -283,7 +345,7 @@ export default function App() {
             format={format}
             formats={formats}
             team={team}
-            teams={teams}
+            teams={activeTeams}
             role={role}
             roles={roles}
             weights={weights}
@@ -306,6 +368,13 @@ export default function App() {
             onOpenTestPlayer={() => setTestModalOpen(true)}
             customCount={customPlayers.length}
             onPrintBrief={handlePrintBrief}
+            normalization={normalization}
+            onNormalizationChange={setNormalization}
+            onLoadDatasetCsv={handleLoadDatasetCsv}
+            onDownloadSampleCsv={handleDownloadSampleCsv}
+            customDatasetName={uploadedDataset?.name ?? null}
+            datasetNotice={datasetNotice}
+            onResetDataset={handleResetDataset}
           />
 
           {/* Weighted Stacked Bar + Scatter Plot */}
@@ -325,6 +394,8 @@ export default function App() {
             team={team}
             role={role}
             weights={weights}
+            normalization={normalization}
+            teamOptions={activeTeams}
             records={allRecords}
             onTeamChange={setTeam}
             onRoleChange={setRole}
@@ -352,11 +423,11 @@ export default function App() {
           />
 
           <div id="simulator" className="analytics-extension">
-            <ImprovementSimulator {...{format,team,role,weights}}
+            <ImprovementSimulator {...{format,team,role,weights,normalization}}
               playerA={resolvedPlayerA} playerB={resolvedPlayerB}
               records={allRecords} />
           </div>
-          <div id="coach" className="analytics-extension"><CoachPanel {...{format,team,role,weights,baseline}}
+          <div id="coach" className="analytics-extension"><CoachPanel {...{format,team,role,weights,baseline,normalization}}
               first={resolvedPlayerA?.id} second={resolvedPlayerB?.id}
               onWeights={setWeights}
               records={allRecords}
@@ -368,6 +439,7 @@ export default function App() {
             team={team}
             role={role}
             weights={weights}
+            normalization={normalization}
             records={allRecords}
             onSelectPlayerA={setPlayerAId}
           />
@@ -386,7 +458,13 @@ export default function App() {
           />
 
           {/* Methodology & Source Acknowledgement */}
-          <MethodologyPanel />
+          <MethodologyPanel
+            normalization={normalization}
+            rows={result.rows}
+            totalRecords={allRecords.length}
+            format={format}
+            datasetLabel={uploadedDataset ? `Custom CSV: ${uploadedDataset.name}` : 'Synthetic (Seed 2027)'}
+          />
         </main>
 
         <footer className="relative z-10 mt-6 border-t border-white/15 bg-[var(--bg-surface)] py-5">

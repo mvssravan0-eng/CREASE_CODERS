@@ -52,12 +52,12 @@ function FormatTooltip({ active, payload }) {
   )
 }
 
-export default function FormatComparison({ team, role, weights, records, onSelectPlayerA }) {
+export default function FormatComparison({ team, role, weights, normalization = 'minmax', records, onSelectPlayerA }) {
   const [limit, setLimit] = useState(8)
 
   const combined = useMemo(() => {
-    const t20 = analyze({ format: 'T20', team, role, weights }, records).rows
-    const odi = analyze({ format: 'ODI', team, role, weights }, records).rows
+    const t20 = analyze({ format: 'T20', team, role, weights, normalization }, records).rows
+    const odi = analyze({ format: 'ODI', team, role, weights, normalization }, records).rows
     const odiById = new Map(odi.map((p) => [p.id, p]))
     return t20
       .map((p) => {
@@ -82,7 +82,7 @@ export default function FormatComparison({ team, role, weights, records, onSelec
       })
       .filter(Boolean)
       .sort((a, b) => b.avgScore - a.avgScore || a.id - b.id)
-  }, [team, role, weights])
+  }, [team, role, weights, normalization, records])
 
   const allFormatLeader = combined[0] ?? null
   const t20Specialist = useMemo(
@@ -201,6 +201,11 @@ export default function FormatComparison({ team, role, weights, records, onSelec
 
       {/* Grouped Bar Chart */}
       <div className="mt-4 rounded-xl border border-slate-400/12 bg-[#080D16]/65 p-4">
+        {combined.length === 0 ? (
+          <div className="py-10 text-center text-xs text-slate-400">
+            No players appear in both T20 and ODI under the current dataset/filter. Upload both formats for the same player to compare consistency.
+          </div>
+        ) : (
         <div className="w-full" style={{ height: chartHeight }}>
           <ResponsiveContainer width="100%" height="100%" minHeight={300}>
             <BarChart
@@ -253,6 +258,7 @@ export default function FormatComparison({ team, role, weights, records, onSelec
             </BarChart>
           </ResponsiveContainer>
         </div>
+        )}
         <p className="mt-2 text-[11px] text-slate-500">
           Ranked by mean score across T20 and ODI. Click any player card or bar to inspect in Head-to-Head.
         </p>

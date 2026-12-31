@@ -1,6 +1,27 @@
 export const teams = ['Kites','Tigers','Waves','Falcons']
 export const roles = ['Batter','All-rounder','Bowler']
 export const formats = ['T20','ODI']
+export const normalizations = ['minmax','zscore','percentile']
+export const normalizationMeta = {
+  minmax: {
+    key: 'minmax',
+    label: 'Min-Max (0–100)',
+    short: 'Min-Max',
+    description: 'Linearly stretches the worst value to 0 and best value to 100. Easy to interpret, but sensitive to extreme outliers.',
+  },
+  zscore: {
+    key: 'zscore',
+    label: 'Z-Score (Standardized)',
+    short: 'Z-Score',
+    description: 'Measures standard deviations from the pool mean (±3σ mapped to 0–100, average = 50). Resistant to extreme outliers.',
+  },
+  percentile: {
+    key: 'percentile',
+    label: 'Percentile Rank',
+    short: 'Percentile',
+    description: 'Ranks each player by share of peers beaten using average midranks for ties. Fully robust to skew and outliers.',
+  },
+}
 export const presets = {
   Balanced: {runs:25,strikeRate:25,wickets:25,economy:25},
   Chase: {runs:30,strikeRate:60,wickets:5,economy:5},
@@ -23,14 +44,30 @@ export const players=formats.flatMap(format=>names.map((name,i)=>{
     economy:overs?+(conceded/overs).toFixed(2):null}
 }))
 const eligible=(p,k)=>!['economy','wickets'].includes(k)||p.overs>0
-function normalize(pool,p,k){
+function normalize(pool,p,k,method='minmax'){
   if(!eligible(p,k))return 0
   const values=pool.filter(x=>eligible(x,k)).map(x=>x[k])
+  if(values.length<=1)return 50
+  const isEcon=k==='economy'
+  if(method==='zscore'){
+    const mean=values.reduce((a,b)=>a+b,0)/values.length
+    const variance=values.reduce((a,v)=>a+(v-mean)**2,0)/values.length
+    const sd=Math.sqrt(variance)
+    if(sd===0)return 50
+    const z=(isEcon?mean-p[k]:p[k]-mean)/sd
+    return Math.max(0,Math.min(100,50+(z/3)*50))
+  }
+  if(method==='percentile'){
+    const below=values.filter(v=>isEcon?v>p[k]:v<p[k]).length
+    const equal=values.filter(v=>v===p[k]).length
+    return 100*(below+(equal-1)/2)/(values.length-1)
+  }
   const lo=Math.min(...values),hi=Math.max(...values)
   if(hi===lo)return 50
-  return 100*(k==='economy'?hi-p[k]:p[k]-lo)/(hi-lo)
+  return 100*(isEcon?hi-p[k]:p[k]-lo)/(hi-lo)
 }
-export function analyze({format='T20',role='All',team='All',weights=presets.Balanced,baseline=presets.Balanced}={},records=players){
+export function analyze({format='T20',role='All',team='All',weights=presets.Balanced,baseline=presets.Balanced,normalization='minmax'}={},records=players){
+  const method=normalizations.includes(normalization)?normalization:'minmax'
   const pool=records.filter(p=>p.format===format)
   function rank(w){
     let raw=keys.map(k=>Number.isFinite(+w[k])?Math.max(0,Math.min(100,+w[k])):0)
@@ -39,7 +76,7 @@ export function analyze({format='T20',role='All',team='All',weights=presets.Bala
     const total=raw.reduce((a,b)=>a+b,0)
     const shares=Object.fromEntries(keys.map((k,i)=>[k,raw[i]/total]))
     const rows=pool.filter(p=>(role==='All'||role===p.role)&&(team==='All'||team===p.team)).map(p=>{
-      const metrics=keys.map((key,i)=>({key,label:labels[i],value:p[key],eligible:eligible(p,key),rating:normalize(pool,p,key)}))
+      const metrics=keys.map((key,i)=>({key,label:labels[i],value:p[key],eligible:eligible(p,key),rating:normalize(pool,p,key,method)}))
       const active=metrics.filter(m=>m.eligible).sort((a,b)=>b.rating-a.rating)
       const contributions=Object.fromEntries(metrics.map(m=>[m.key,m.rating*shares[m.key]]))
       const score=+Object.values(contributions).reduce((a,b)=>a+b,0).toFixed(2)
@@ -56,5 +93,5 @@ export function analyze({format='T20',role='All',team='All',weights=presets.Bala
   })
   const bowlers=rows.filter(p=>p.overs).sort((a,b)=>a.economy-b.economy||a.id-b.id)
   const strikers=[...rows].sort((a,b)=>b.strikeRate-a.strikeRate||a.id-b.id)
-  return {...current,rows,kpis:{top:rows[0]??null,avgStrikeRate:rows.length?+(rows.reduce((n,p)=>n+p.strikeRate,0)/rows.length).toFixed(2):null,bestStrikeRate:strikers[0]??null,bestEconomy:bowlers[0]??null}}
+  return {...current,normalization:method,rows,kpis:{top:rows[0]??null,avgStrikeRate:rows.length?+(rows.reduce((n,p)=>n+p.strikeRate,0)/rows.length).toFixed(2):null,bestStrikeRate:strikers[0]??null,bestEconomy:bowlers[0]??null}}
 }

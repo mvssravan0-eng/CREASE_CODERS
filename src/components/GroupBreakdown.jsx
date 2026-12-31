@@ -55,6 +55,8 @@ export default function GroupBreakdown({
   team,
   role,
   weights,
+  normalization = 'minmax',
+  teamOptions = teams,
   records,
   onTeamChange,
   onRoleChange,
@@ -62,12 +64,12 @@ export default function GroupBreakdown({
   const [groupBy, setGroupBy] = useState('role')
 
   const fullPool = useMemo(
-    () => analyze({ format, team: 'All', role: 'All', weights }, records).rows,
-    [format, weights, records],
+    () => analyze({ format, team: 'All', role: 'All', weights, normalization }, records).rows,
+    [format, weights, normalization, records],
   )
 
   const groups = useMemo(() => {
-    const names = groupBy === 'role' ? roles : teams
+    const names = groupBy === 'role' ? roles : teamOptions
     return names.map((name) => {
       const members = fullPool.filter((p) => (groupBy === 'role' ? p.role === name : p.team === name))
       const count = members.length || 1
@@ -95,7 +97,7 @@ export default function GroupBreakdown({
         ...contrib,
       }
     }).sort((a, b) => b.avgScore - a.avgScore)
-  }, [fullPool, groupBy])
+  }, [fullPool, groupBy, teamOptions])
 
   const roleGapNote = useMemo(() => {
     if (groupBy !== 'role') return null

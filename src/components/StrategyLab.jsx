@@ -1,4 +1,5 @@
-import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter, Link2, Check, UserPlus, Printer } from 'lucide-react'
+import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter, Link2, Check, UserPlus, Printer, Upload, Download, Info, DatabaseZap } from 'lucide-react'
+import { normalizations, normalizationMeta } from '../engine/cricket.mjs'
 import { METRIC_KEYS, METRIC_META, formatPct } from '../utils/format.js'
 
 const PRESET_ORDER = ['Balanced', 'Chase', 'Defend', 'Custom']
@@ -30,8 +31,16 @@ export default function StrategyLab({
   onOpenTestPlayer,
   customCount = 0,
   onPrintBrief,
+  normalization = 'minmax',
+  onNormalizationChange,
+  onLoadDatasetCsv,
+  onDownloadSampleCsv,
+  customDatasetName = null,
+  datasetNotice = null,
+  onResetDataset,
 }) {
   const isFiltered = team !== 'All' || role !== 'All'
+  const normInfo = normalizationMeta[normalization] ?? normalizationMeta.minmax
 
   return (
     <section
@@ -80,8 +89,8 @@ export default function StrategyLab({
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Filters + Normalization */}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* Format */}
         <label className="block">
           <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
@@ -137,6 +146,29 @@ export default function StrategyLab({
             ))}
           </select>
         </label>
+
+        {/* Normalization Method */}
+        <label className="block" title={normInfo.description}>
+          <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Normalization
+            <Info className="h-3 w-3 text-[#38BDF8]" title={normInfo.description} />
+          </span>
+          <select
+            aria-label="Normalization Method"
+            value={normalization}
+            onChange={(e) => onNormalizationChange?.(e.target.value)}
+            className="w-full cursor-pointer rounded-lg border border-[#38BDF8]/30 bg-[#080D16] px-3 py-2 text-xs font-medium text-white outline-none transition-colors focus:border-[#C8FF3D]/60"
+          >
+            {normalizations.map((m) => (
+              <option key={m} value={m} className="bg-[#0D1522]">
+                {normalizationMeta[m].label}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-[10px] leading-snug text-slate-400">
+            {normInfo.description}
+          </span>
+        </label>
       </div>
 
       {/* Balanced Action Toolbar */}
@@ -150,6 +182,32 @@ export default function StrategyLab({
             >
               <UserPlus className="h-3.5 w-3.5" />
               Test Player{customCount > 0 ? ` (${customCount})` : ''}
+            </button>
+          )}
+          {onLoadDatasetCsv && (
+            <label className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-[#38BDF8]/50 hover:text-[#38BDF8]">
+              <Upload className="h-3.5 w-3.5" />
+              Load Custom CSV
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) onLoadDatasetCsv(file)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          )}
+          {onDownloadSampleCsv && (
+            <button
+              type="button"
+              onClick={onDownloadSampleCsv}
+              className="cursor-pointer inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-2 text-[11px] font-medium text-slate-400 underline decoration-slate-600 underline-offset-2 transition-colors hover:text-[#C8FF3D] hover:decoration-[#C8FF3D]"
+            >
+              <Download className="h-3 w-3" />
+              Download Sample CSV
             </button>
           )}
           {onPrintBrief && (
@@ -182,6 +240,16 @@ export default function StrategyLab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {customDatasetName && onResetDataset && (
+            <button
+              type="button"
+              onClick={onResetDataset}
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20"
+            >
+              <DatabaseZap className="h-3.5 w-3.5" />
+              Reset to Synthetic Dataset (Seed 2027)
+            </button>
+          )}
           {isFiltered && (
             <button
               type="button"
@@ -211,6 +279,19 @@ export default function StrategyLab({
           </button>
         </div>
       </div>
+
+      {/* Custom Dataset / CSV Validation Notice */}
+      {datasetNotice && (
+        <div
+          className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+            datasetNotice.type === 'error'
+              ? 'border-rose-400/35 bg-rose-500/10 text-rose-200'
+              : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
+          }`}
+        >
+          <span>{datasetNotice.text}</span>
+        </div>
+      )}
 
       {/* Fallback Alert */}
       {fallback && (

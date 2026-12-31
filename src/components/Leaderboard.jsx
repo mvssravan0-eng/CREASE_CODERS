@@ -203,6 +203,14 @@ export default function Leaderboard({
                           Custom
                         </span>
                       )}
+                      {(p.smallSample || (p.matches ?? 10) < 5) && (
+                        <span
+                          title={`Small sample size: only ${p.matches} match${p.matches === 1 ? '' : 'es'}`}
+                          className="shrink-0 rounded border border-amber-400/35 bg-amber-500/12 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300"
+                        >
+                          Small Sample
+                        </span>
+                      )}
                       {expanded ? (
                         <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                       ) : (

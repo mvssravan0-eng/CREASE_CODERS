@@ -5,10 +5,10 @@ import './improvement.css'
 const empty = {runs:0,wickets:0,saved:0}
 const labels = {runs:'Extra runs',wickets:'Extra wickets',saved:'Runs prevented'}
 
-export default function ImprovementSimulator({format,team,role,weights,playerA,playerB,records}) {
+export default function ImprovementSimulator({format,team,role,weights,normalization='minmax',playerA,playerB,records}) {
   if (!playerA || !playerB || playerA.id===playerB.id) return null
   const [first,second]=playerA.score<playerB.score?[playerA.id,playerB.id]:[playerB.id,playerA.id]
-  const options={format,team,role,weights}
+  const options={format,team,role,weights,normalization}
   const recordsKey=records?records.map(p=>p.id+'-'+p.format).join(','):'base'
   return <Experiment key={JSON.stringify([options,first,second,recordsKey])} {...{options,first,second,records}}/>
 }

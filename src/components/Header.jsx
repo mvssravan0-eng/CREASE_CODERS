@@ -53,6 +53,7 @@ export default function Header({
   hasDeltaFromBaseline = false,
   records = players,
   formatPoolCount,
+  normalization = 'minmax',
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -94,25 +95,28 @@ export default function Header({
   }, [menuOpen])
 
   const { ranks, defend, chase, best } = useMemo(() => {
-    const balanced = analyze({ format }, records)
+    const balanced = analyze({ format, normalization }, records)
     return {
       ranks: balanced.rows,
-      defend: analyze({ format, weights: presets.Defend }, records).rows,
-      chase: analyze({ format, weights: presets.Chase }, records).rows,
+      defend: analyze({ format, weights: presets.Defend, normalization }, records).rows,
+      chase: analyze({ format, weights: presets.Chase, normalization }, records).rows,
       best: balanced.kpis.bestStrikeRate,
     }
-  }, [format, records])
+  }, [format, normalization, records])
 
   const poolCount = formatPoolCount ?? ranks.length
-
-  const [leader, second] = ranks
+  const leader = ranks[0] ?? { name: 'N/A', score: 0 }
+  const second = ranks[1] ?? leader
+  const defendTop = defend[0] ?? leader
+  const chaseTop = chase[0] ?? { name: 'N/A', score: 0, strikeRate: 0 }
+  const bestTop = best ?? { name: 'N/A', strikeRate: 0 }
   const isOdi = format === 'ODI'
   const heroImage = isOdi ? '/cover-odi.jpg' : '/cover.jpg'
 
   const angles = [
     {
       topic: 'Defend',
-      title: `${defend[0].name} leads when defending`,
+      title: `${defendTop.name} leads when defending`,
       section: 'leaderboard',
       preset: 'Defend',
       t20Pos: '0% 0%',
@@ -120,7 +124,7 @@ export default function Header({
     },
     {
       topic: 'Chase',
-      title: `${chase[0].name} tops chase (${chase[0].strikeRate.toFixed(1)} SR)`,
+      title: `${chaseTop.name} tops chase (${chaseTop.strikeRate.toFixed(1)} SR)`,
       section: 'leaderboard',
       preset: 'Chase',
       t20Pos: '100% 0%',
@@ -152,7 +156,7 @@ export default function Header({
     },
     {
       topic: 'Batting',
-      title: `${best.name} sets strike-rate pace`,
+      title: `${bestTop.name} sets strike-rate pace`,
       section: 'visuals',
       preset: 'Balanced',
       t20Pos: '0% 100%',
@@ -361,7 +365,7 @@ export default function Header({
               </div>
               <h1 className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl xl:text-[34px]">
                 {leader.name} leads {format} rankings —{' '}
-                <span className="text-[#C8FF3D]">{defend[0].name}</span> takes over on Defend
+                <span className="text-[#C8FF3D]">{defendTop.name}</span> takes over on Defend
               </h1>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-[13px]">
                 Re-weight runs, strike rate, wickets, and economy live across {poolCount} {format}{' '}
@@ -373,8 +377,8 @@ export default function Header({
             <div className="grid grid-cols-3 gap-2.5">
               {[
                 { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#C8FF3D', preset: 'Balanced' },
-                { label: 'Chase #1', name: chase[0].name, val: `${chase[0].score.toFixed(2)} • ${chase[0].strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },
-                { label: 'Defend #1', name: defend[0].name, val: defend[0].score.toFixed(2), color: '#F59E0B', preset: 'Defend' },
+                { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)} • ${chaseTop.strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },
+                { label: 'Defend #1', name: defendTop.name, val: defendTop.score.toFixed(2), color: '#F59E0B', preset: 'Defend' },
               ].map((s) => (
                 <button
                   key={s.label}

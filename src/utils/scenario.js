@@ -1,4 +1,4 @@
-import { formats, teams, roles, presets, players } from '../engine/cricket.mjs'
+import { formats, teams, roles, presets, players, normalizations } from '../engine/cricket.mjs'
 
 const KEYS = ['runs', 'strikeRate', 'wickets', 'economy']
 const VALID_TEAMS = ['All', ...teams]
@@ -13,6 +13,7 @@ export function parseScenarioParams(search = '') {
   const rawWeights = params.get('w')
   const rawA = params.get('a')
   const rawB = params.get('b')
+  const rawNorm = params.get('norm')
 
   let weights = { ...presets.Balanced }
   if (rawWeights) {
@@ -36,16 +37,20 @@ export function parseScenarioParams(search = '') {
     weights,
     playerAId: parseId(rawA),
     playerBId: parseId(rawB),
+    normalization: normalizations.includes(rawNorm) ? rawNorm : 'minmax',
   }
 }
 
-export function buildScenarioUrl(baseUrl, { format, team, role, weights, playerAId, playerBId }) {
+export function buildScenarioUrl(baseUrl, { format, team, role, weights, playerAId, playerBId, normalization = 'minmax' }) {
   const url = new URL(baseUrl)
   const params = new URLSearchParams()
   params.set('format', format)
   if (team && team !== 'All') params.set('team', team)
   if (role && role !== 'All') params.set('role', role)
   params.set('w', KEYS.map((k) => Math.round(Number(weights?.[k] ?? 0))).join(','))
+  if (normalization && normalization !== 'minmax' && normalizations.includes(normalization)) {
+    params.set('norm', normalization)
+  }
   if (playerAId) params.set('a', String(playerAId))
   if (playerBId && playerBId !== playerAId) params.set('b', String(playerBId))
   url.search = params.toString()

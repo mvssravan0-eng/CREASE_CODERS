@@ -109,9 +109,9 @@ import {parseScenarioParams,buildScenarioUrl,buildLeaderboardCsv} from './src/ut
 const scenarioUrl=buildScenarioUrl('https://crease-three-nu.vercel.app/#compare',{format:'ODI',team:'Kites',role:'All-rounder',weights:presets.Defend,playerAId:3,playerBId:24})
 assert.equal(scenarioUrl,'https://crease-three-nu.vercel.app/?format=ODI&team=Kites&role=All-rounder&w=5%2C5%2C40%2C50&a=3&b=24')
 const parsed=parseScenarioParams(new URL(scenarioUrl).search)
-assert.deepEqual(parsed,{format:'ODI',team:'Kites',role:'All-rounder',weights:presets.Defend,playerAId:3,playerBId:24})
+assert.deepEqual(parsed,{format:'ODI',team:'Kites',role:'All-rounder',weights:presets.Defend,playerAId:3,playerBId:24,normalization:'minmax'})
 const fallbackScenario=parseScenarioParams('?format=Test&team=Fake&role=Keeper&w=101,-1,x&a=999&b=abc')
-assert.deepEqual(fallbackScenario,{format:'T20',team:'All',role:'All',weights:presets.Balanced,playerAId:null,playerBId:null})
+assert.deepEqual(fallbackScenario,{format:'T20',team:'All',role:'All',weights:presets.Balanced,playerAId:null,playerBId:null,normalization:'minmax'})
 const defendSample=analyze({format:'T20',weights:presets.Defend})
 const csv=buildLeaderboardCsv(defendSample.rows,{format:'T20',team:'All',role:'All',shares:defendSample.shares})
 const csvLines=csv.split('\r\n')
@@ -140,3 +140,40 @@ assert.equal(coach({format:'T20'},[star.player.id,3],withCustom).leaders[0],'Ape
 assert(improvementPlan({format:'T20'},3,star.player.id,withCustom).targets.runs>0)
 assert.equal(JSON.stringify(players),unchanged)
 console.log('Custom player validation, CSV import, and engine records passthrough passed')
+
+import {normalizations} from './src/engine/cricket.mjs'
+import {DATASET_SAMPLE_CSV,parseDatasetCsv} from './src/utils/customPlayers.js'
+assert.deepEqual(normalizations,['minmax','zscore','percentile'])
+assert.equal(analyze({normalization:'bogus'}).normalization,'minmax')
+for(const normalization of normalizations){
+  const res=analyze({format:'T20',normalization})
+  assert.equal(res.normalization,normalization)
+  assert(res.rows.every(p=>p.score>=0&&p.score<=100))
+  const c=coach({format:'T20',normalization})
+  assert.equal(c.segments.reduce((n,s)=>n+(s.end-s.start+1),0),101)
+  const r=res.rows
+  const target=improvementPlan({format:'T20',normalization},r[1].id,r[0].id).targets.runs
+  if(target!==null&&target>0){
+    assert(simulate({format:'T20',normalization},r[1].id,r[0].id,{runs:target}).margin>0)
+    assert(simulate({format:'T20',normalization},r[1].id,r[0].id,{runs:target-1}).margin<=0)
+  }
+}
+const ds=parseDatasetCsv(DATASET_SAMPLE_CSV)
+assert.equal(ds.errors.length,0)
+assert.equal(ds.records.length,10)
+assert(ds.records.some(p=>p.overs===0&&p.economy===null))
+assert(ds.records.some(p=>p.matches<5&&p.smallSample===true))
+assert.equal(coach({format:'T20',team:'Vipers'},[],ds.records).leaders.length>=1,true)
+const outlierPool=[
+  {id:1,name:'A',format:'T20',team:'X',role:'Batter',matches:10,ballsFaced:100,runs:100,strikeRate:100,overs:0,conceded:0,wickets:0,economy:null},
+  {id:2,name:'B',format:'T20',team:'X',role:'Batter',matches:10,ballsFaced:100,runs:110,strikeRate:110,overs:0,conceded:0,wickets:0,economy:null},
+  {id:3,name:'C',format:'T20',team:'X',role:'Batter',matches:10,ballsFaced:100,runs:120,strikeRate:120,overs:0,conceded:0,wickets:0,economy:null},
+  {id:4,name:'D',format:'T20',team:'X',role:'Batter',matches:10,ballsFaced:100,runs:500,strikeRate:500,overs:0,conceded:0,wickets:0,economy:null},
+]
+const mmC=analyze({format:'T20',weights:{runs:100},normalization:'minmax'},outlierPool).rows.find(p=>p.id===3).score
+const zC=analyze({format:'T20',weights:{runs:100},normalization:'zscore'},outlierPool).rows.find(p=>p.id===3).score
+const pctC=analyze({format:'T20',weights:{runs:100},normalization:'percentile'},outlierPool).rows.find(p=>p.id===3).score
+assert(mmC<10 && zC>30 && pctC>60)
+const normUrl=buildScenarioUrl('https://crease-three-nu.vercel.app/',{format:'T20',team:'All',role:'All',weights:presets.Balanced,normalization:'zscore'})
+assert.equal(parseScenarioParams(new URL(normUrl).search).normalization,'zscore')
+console.log('Normalization methods (Min-Max, Z-Score, Percentile), outlier robustness, and dataset CSV checks passed')

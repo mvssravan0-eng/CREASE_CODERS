@@ -183,3 +183,162 @@ export function parsePlayersCsv(text, defaultFormat = 'T20', startId = 101) {
 
   return { players: parsed, errors }
 }
+
+export const DATASET_SAMPLE_CSV = [
+  'player,team,role,format,matches,runs,balls_faced,wickets,overs,runs_conceded',
+  'Aarav S,Vipers,Batter,T20,10,418,265,0,0,0',
+  'Kabir M,Vipers,All-rounder,T20,8,295,186,12,22,148',
+  'Rohan K,Comets,Bowler,T20,3,24,20,7,12,68',
+  'Vikram D,Comets,Batter,T20,10,362,254,0,0,0',
+  'Neel P,Titans,All-rounder,T20,10,340,210,15,28,176',
+  'Dev R,Titans,Bowler,T20,6,38,31,14,24,162',
+  'Aarav S,Vipers,Batter,ODI,4,264,290,0,0,0',
+  'Kabir M,Vipers,All-rounder,ODI,8,382,395,11,48,224',
+  'Rohan K,Comets,Bowler,ODI,3,18,26,6,26,112',
+  'Neel P,Titans,All-rounder,ODI,9,410,440,14,56,268',
+].join('\r\n')
+
+const DATASET_ALIASES = {
+  player: 'name',
+  name: 'name',
+  team: 'team',
+  role: 'role',
+  format: 'format',
+  runs: 'runs',
+  ballsfaced: 'ballsFaced',
+  balls: 'ballsFaced',
+  wickets: 'wickets',
+  overs: 'overs',
+  runsconceded: 'conceded',
+  conceded: 'conceded',
+  matches: 'matches',
+}
+
+function normalizeRole(value) {
+  const s = String(value ?? '').trim().toLowerCase().replace(/[_\s]+/g, '-')
+  if (s === 'batter' || s === 'batsman') return 'Batter'
+  if (s === 'all-rounder' || s === 'allrounder') return 'All-rounder'
+  if (s === 'bowler') return 'Bowler'
+  return ''
+}
+
+export function parseDatasetCsv(text) {
+  const lines = String(text ?? '')
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+
+  if (lines.length < 2) {
+    return { records: [], errors: ['CSV must include a header row and at least 1 player row.'] }
+  }
+
+  const rawHeaders = splitCsvLine(lines[0])
+  const keys = rawHeaders.map((h) => DATASET_ALIASES[h.toLowerCase().replace(/[^a-z]/g, '')] ?? null)
+  const required = [
+    ['name', 'player'],
+    ['team', 'team'],
+    ['role', 'role'],
+    ['format', 'format'],
+    ['runs', 'runs'],
+    ['ballsFaced', 'balls_faced'],
+    ['wickets', 'wickets'],
+    ['overs', 'overs'],
+    ['conceded', 'runs_conceded'],
+  ]
+  const missing = required.filter(([k]) => !keys.includes(k)).map(([, label]) => label)
+  if (missing.length) {
+    return { records: [], errors: [`Missing required column(s): ${missing.join(', ')}.`] }
+  }
+
+  const idByPlayer = new Map()
+  const records = []
+  const errors = []
+  let nextId = 1
+
+  for (let i = 1; i < lines.length; i++) {
+    const cells = splitCsvLine(lines[i])
+    const row = {}
+    keys.forEach((key, col) => {
+      if (key && cells[col] !== undefined) row[key] = cells[col]
+    })
+    const name = String(row.name ?? '').trim()
+    const team = String(row.team ?? '').trim()
+    const role = normalizeRole(row.role)
+    const format = String(row.format ?? '').trim().toUpperCase()
+    if (!name || name.length > 28) {
+      errors.push(`Row ${i + 1}: invalid player name.`)
+      continue
+    }
+    if (!team || team.length > 28) {
+      errors.push(`Row ${i + 1}: invalid team name.`)
+      continue
+    }
+    if (!roles.includes(role)) {
+      errors.push(`Row ${i + 1}: role must be Batter, All-rounder, or Bowler.`)
+      continue
+    }
+    if (!formats.includes(format)) {
+      errors.push(`Row ${i + 1}: format must be T20 or ODI.`)
+      continue
+    }
+    const matches = row.matches === '' || row.matches === undefined ? 10 : toInt(row.matches)
+    if (matches === null || matches < 1 || matches > 500) {
+      errors.push(`Row ${i + 1}: matches must be a whole number (1–500).`)
+      continue
+    }
+    const ballsFaced = toInt(row.ballsFaced)
+    const runs = toInt(row.runs)
+    const overs = toInt(row.overs === '' || row.overs === undefined ? 0 : row.overs)
+    const conceded = overs === 0 ? 0 : toInt(row.conceded === '' || row.conceded === undefined ? 0 : row.conceded)
+    const wickets = overs === 0 ? 0 : toInt(row.wickets === '' || row.wickets === undefined ? 0 : row.wickets)
+    if (ballsFaced === null || ballsFaced < 1) {
+      errors.push(`Row ${i + 1}: balls_faced must be a positive integer.`)
+      continue
+    }
+    if (runs === null || runs < 0 || runs > 6 * ballsFaced) {
+      errors.push(`Row ${i + 1}: runs must be between 0 and ${6 * ballsFaced}.`)
+      continue
+    }
+    if (overs === null || overs < 0) {
+      errors.push(`Row ${i + 1}: overs must be 0 or a positive integer.`)
+      continue
+    }
+    if (conceded === null || conceded < 0) {
+      errors.push(`Row ${i + 1}: runs_conceded must be 0 or a positive integer.`)
+      continue
+    }
+    const maxWickets = overs === 0 ? 0 : Math.min(10 * matches, 6 * overs)
+    if (wickets === null || wickets < 0 || wickets > maxWickets) {
+      errors.push(`Row ${i + 1}: wickets must be between 0 and ${maxWickets}.`)
+      continue
+    }
+
+    const identity = `${name.toLowerCase()}|${team.toLowerCase()}|${role}`
+    let id = idByPlayer.get(identity)
+    if (!id) {
+      id = nextId++
+      idByPlayer.set(identity, id)
+    }
+
+    records.push({
+      id,
+      name,
+      format,
+      team,
+      role,
+      matches,
+      ballsFaced,
+      runs,
+      strikeRate: +((100 * runs) / ballsFaced).toFixed(2),
+      overs,
+      conceded,
+      wickets,
+      economy: overs > 0 ? +(conceded / overs).toFixed(2) : null,
+      smallSample: matches < 5,
+      isCustom: true,
+    })
+  }
+
+  return { records, errors }
+}

@@ -26,7 +26,7 @@ function selectXI(rows, shares) {
     const pool = rows.filter(p => p.role === role)
     const selected = pool.slice(0, quota[role])
     const neutral = role === 'Batter' && shares.runs + shares.strikeRate === 0
-    return { role, selected, neutral, cutoffTie: selected.at(-1).score === pool[selected.length]?.score }
+    return { role, selected, neutral, cutoffTie: selected.length > 0 && selected.at(-1).score === pool[selected.length]?.score }
   })
   const squad = groups.flatMap(g => g.selected)
   return { groups, total:round(squad.reduce((sum,p) => sum+p.score,0)) }
@@ -55,7 +55,8 @@ function sweep(rows) {
 
 export function coach(options={}, ids=[], records) {
   const {format='T20',team='All',role='All'} = options
-  if (!formats.includes(format) || !['All',...teams].includes(team) || !['All',...roles].includes(role))
+  const validTeams = records ? ['All', ...new Set([...teams, ...records.map(r => r.team)])] : ['All', ...teams]
+  if (!formats.includes(format) || !validTeams.includes(team) || !['All',...roles].includes(role))
     throw new RangeError('Unknown format, team or role')
   const result = analyze(options, records)
   const {rows,shares} = result
@@ -67,9 +68,9 @@ export function coach(options={}, ids=[], records) {
   const priorIds = new Set(previous.groups.flatMap(g=>g.selected.map(p=>p.id)))
   xi.entrants = xi.groups.flatMap(g=>g.selected.filter(p=>!priorIds.has(p.id)).map(p=>p.name))
   return {
-    duel:comparePair(first,second), xi, segments:sweep(rows),
+    duel:comparePair(first,second), xi, segments:rows.length?sweep(rows):[],
     leaders:rows.filter(p=>p.rank===1).map(p=>p.name),
-    noSignal:rows.every(p=>p.metrics.every(m=>!m.eligible || !shares[m.key])),
+    noSignal:rows.length>0 && rows.every(p=>p.metrics.every(m=>!m.eligible || !shares[m.key])),
     biggestRise:[...rows].filter(p=>p.delta>0).sort((a,b)=>b.delta-a.delta)[0] ?? null
   }
 }
