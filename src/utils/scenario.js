@@ -110,7 +110,7 @@ export function buildLeaderboardCsv(rows, { format, team, role, shares }) {
         p.oldScore.toFixed(2),
         p.runs,
         p.ballsFaced,
-        p.strikeRate.toFixed(2),
+        p.strikeRate === null || p.strikeRate === undefined ? 'N/A' : p.strikeRate.toFixed(2),
         p.wickets,
         p.overs,
         p.conceded,

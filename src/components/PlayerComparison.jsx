@@ -295,7 +295,7 @@ export default function PlayerComparison({
                 Normalized Metric Comparison
               </h3>
               <p className="text-xs text-slate-400">
-                0–100 min-max scale across the full format pool
+                Normalized 0–100 scale across the full format pool
               </p>
             </div>
           </div>

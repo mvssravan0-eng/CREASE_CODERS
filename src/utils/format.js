@@ -42,10 +42,19 @@ export const ROLE_COLORS = {
 }
 
 export const TEAM_ABBR = {
-  Kites: 'KIT',
-  Tigers: 'TIG',
-  Waves: 'WAV',
-  Falcons: 'FAL',
+  INDIA: 'IND',
+  AUS: 'AUS',
+  PAK: 'PAK',
+  SA: 'SA',
+  NZ: 'NZ',
+  ENG: 'ENG',
+  SL: 'SL',
+  BAN: 'BAN',
+  WI: 'WI',
+  AFG: 'AFG',
+  IRE: 'IRE',
+  ZIM: 'ZIM',
+  SCOT: 'SCO',
 }
 
 export function detectPresetName(weights, presets) {

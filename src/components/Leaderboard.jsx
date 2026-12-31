@@ -305,7 +305,9 @@ export default function Leaderboard({
                       })}
                     </div>
                     <div className="mt-1 hidden xl:flex items-center justify-between text-[10px] text-slate-500 tabular-nums">
-                      <span>{p.runs}r • {p.strikeRate.toFixed(1)}sr</span>
+                      <span>
+                        {p.ballsFaced > 0 ? `${p.runs}r • ${p.strikeRate.toFixed(1)}sr` : 'No bat data'}
+                      </span>
                       <span>
                         {p.overs > 0 ? `${p.wickets}w • ${formatEconomy(p.economy)}ec` : 'No bowl'}
                       </span>

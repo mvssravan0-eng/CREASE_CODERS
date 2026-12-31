@@ -37,9 +37,9 @@ const EDGE_CASES = [
 export default function MethodologyPanel({
   normalization = 'minmax',
   rows = [],
-  totalRecords = 48,
+  totalRecords = 156,
   format = 'T20',
-  datasetLabel = 'Synthetic (Seed 2027)',
+  datasetLabel = 'Kaggle Career Stats (ODI & T20I)',
 }) {
   const nonBowlers = rows.filter((p) => !p.overs).length
   const smallSamples = rows.filter((p) => p.smallSample || (p.matches ?? 10) < 5).length
@@ -76,7 +76,7 @@ export default function MethodologyPanel({
             <h3 className="font-display text-sm font-bold text-white">Dataset Source</h3>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            Default dataset: synthetic cricket records created by team VC010 with AI assistance for PS002. All 24 player aliases and 4 teams (Kites, Tigers, Waves, Falcons) are fictional, with a simulated 10-match sample in T20 and ODI (48 records, deterministic seed 2027). Coaches can also load real CSV match data entirely client-side with zero backend storage.
+            Powered by real international cricket career statistics from Kaggle (<code>notkrishna/cricket-statistics-for-all-formats</code>, originally ESPNcricinfo through 2021): 78 dual-format players across 13 nations in both ODI and T20I (156 total records). Bowlers not listed in batting tables display N/A for strike rate; batters without bowling records display N/A for economy. Coaches can also load any custom CSV entirely client-side.
           </p>
         </div>
 

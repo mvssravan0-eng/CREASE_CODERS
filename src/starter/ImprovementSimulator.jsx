@@ -42,7 +42,7 @@ function Experiment({options,first,second,records}) {
             <div className="improve-bar"><div style={{width:projected.score+'%',background:i?'#0284c7':'#65a30d'}}/></div>
           </div>
         })}
-        <p>{result.player.runs} runs · {result.player.strikeRate} SR
+        <p>{result.player.ballsFaced>0?`${result.player.runs} runs · ${result.player.strikeRate} SR`:'No batting data'}
         {player.economy!==null && ' · '+result.player.wickets+' wickets · '+result.player.economy+' economy'}</p>
       </div>
     </div>

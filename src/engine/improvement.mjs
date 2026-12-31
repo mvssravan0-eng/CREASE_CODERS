@@ -11,9 +11,9 @@ function setup(options, first, second, records=players) {
   const rival = rows.find(p=>p.id===second)
   if (!player || !rival || first===second) throw new RangeError('Select two distinct players in the filtered group')
   const limits = {
-    runs: 6*player.ballsFaced-player.runs,
-    wickets: player.overs ? Math.min(10*player.matches,6*player.overs)-player.wickets : 0,
-    saved: player.conceded
+    runs: player.ballsFaced > 0 ? Math.max(0, 6 * player.ballsFaced - player.runs) : 0,
+    wickets: player.overs > 0 ? Math.max(0, Math.min(10 * player.matches, Math.round(6 * player.overs)) - player.wickets) : 0,
+    saved: player.overs > 0 ? player.conceded : 0
   }
   function project(changes={}) {
     const delta = {runs:0,wickets:0,saved:0,...changes}
@@ -25,7 +25,7 @@ function setup(options, first, second, records=players) {
     const conceded = player.conceded-delta.saved
     const updated = records.map(p=>p.id===first && p.format===player.format ? {
       ...p,runs,conceded,wickets:p.wickets+delta.wickets,
-      strikeRate:round(100*runs/p.ballsFaced),economy:p.overs?round(conceded/p.overs):null
+      strikeRate:p.ballsFaced>0?round(100*runs/p.ballsFaced):null,economy:p.overs>0?round(conceded/p.overs):null
     } : p)
     const result = analyze(options,updated).rows
     const after = snapshot(result.find(p=>p.id===first))

@@ -126,11 +126,15 @@ function TradingCard({
       <div className="relative z-10 mt-3 grid grid-cols-4 gap-1 rounded-xl border border-slate-200/90 bg-white/90 p-1.5 text-center tabular-nums">
         <div>
           <div className="text-[9px] font-bold uppercase text-slate-500">RUN</div>
-          <div className="font-display text-xs font-bold text-slate-900">{player.runs}</div>
+          <div className="font-display text-xs font-bold text-slate-900">
+            {player.ballsFaced > 0 ? player.runs : '—'}
+          </div>
         </div>
         <div>
           <div className="text-[9px] font-bold uppercase text-slate-500">SR</div>
-          <div className="font-display text-xs font-bold text-sky-700">{player.strikeRate.toFixed(0)}</div>
+          <div className="font-display text-xs font-bold text-sky-700">
+            {player.ballsFaced > 0 && player.strikeRate !== null ? player.strikeRate.toFixed(0) : 'N/A'}
+          </div>
         </div>
         <div>
           <div className="text-[9px] font-bold uppercase text-slate-500">WKT</div>
@@ -259,7 +263,7 @@ export default function PlayerCards({
       </div>
 
       <p className="mt-3 text-[11px] text-slate-500">
-        Fictional AI-generated athlete portraits for the synthetic 24-player dataset. Custom players display team-colored initials crests.
+        Country-colored jersey crests for all {rows.length} real international players (Kaggle ESPNcricinfo career dataset).
       </p>
     </section>
   )

@@ -71,7 +71,9 @@ function ScatterTooltip({ active, payload }) {
         </div>
         <div className="flex justify-between">
           <span>Strike Rate</span>
-          <span className="font-semibold text-[#38BDF8]">{p.strikeRate.toFixed(2)}</span>
+          <span className="font-semibold text-[#0284C7]">
+            {p.strikeRate !== null && p.strikeRate !== undefined ? p.strikeRate.toFixed(2) : 'N/A'}
+          </span>
         </div>
         <div className="flex justify-between">
           <span>Composite Score</span>
@@ -108,8 +110,9 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
     economy: +(p.contributions.economy ?? 0).toFixed(2),
   }))
 
-  const avgRuns = rows.length
-    ? Math.round(rows.reduce((sum, p) => sum + p.runs, 0) / rows.length)
+  const battingRows = rows.filter((p) => p.ballsFaced > 0 && p.strikeRate !== null)
+  const avgRuns = battingRows.length
+    ? Math.round(battingRows.reduce((sum, p) => sum + p.runs, 0) / battingRows.length)
     : 0
 
   const barHeight = Math.max(300, stackedData.length * 30 + 36)
@@ -191,7 +194,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
               <YAxis
                 type="category"
                 dataKey="name"
-                width={66}
+                width={118}
                 tick={{ fill: '#334155', fontSize: 11, fontWeight: 500 }}
                 axisLine={false}
                 tickLine={false}
@@ -296,7 +299,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
               )}
               <Scatter
                 name="Players"
-                data={rows}
+                data={battingRows}
                 onClick={(entry) => {
                   const id = entry?.id ?? entry?.payload?.id
                   if (id && onSelectPlayerA) {
@@ -305,7 +308,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
                 }}
                 className="cursor-pointer"
               >
-                {rows.map((p) => (
+                {battingRows.map((p) => (
                   <Cell
                     key={p.id}
                     fill={ROLE_COLORS[p.role] || '#0284C7'}

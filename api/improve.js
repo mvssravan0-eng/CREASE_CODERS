@@ -13,7 +13,7 @@ export default function handler(req,res) {
   try {
     const integer=(key,defaultValue)=>{
       if(q[key]===undefined)return defaultValue
-      if(!/^\d{1,4}$/.test(q[key])) throw new RangeError('Expected a whole number for '+key)
+      if(!/^\d{1,6}$/.test(q[key])) throw new RangeError('Expected a whole number for '+key)
       return Number(q[key])
     }
     const weights={...presets[strategy]}

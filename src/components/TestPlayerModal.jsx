@@ -10,7 +10,7 @@ import {
 
 const EMPTY_FORM = {
   name: '',
-  team: 'Falcons',
+  team: 'INDIA',
   role: 'All-rounder',
   matches: '10',
   ballsFaced: '',
@@ -138,7 +138,7 @@ export default function TestPlayerModal({
           <div>
             <h2 className="font-display text-lg font-bold text-white">Test a Custom Player</h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Scores and ranks live against all 24 synthetic {format} players. Nothing is sent to a server.
+              Scores and ranks live against all real {format} players in the Kaggle dataset. Nothing is sent to a server.
             </p>
           </div>
           <button

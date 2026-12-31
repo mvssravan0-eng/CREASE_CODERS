@@ -25,7 +25,7 @@ function DeltaBadge({ delta }) {
   )
 }
 
-export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCount = 24 }) {
+export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCount = 78 }) {
   const top = kpis?.top
   const bestEcon = kpis?.bestEconomy
   const bestSR = kpis?.bestStrikeRate

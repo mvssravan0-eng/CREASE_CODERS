@@ -4,7 +4,7 @@ import './coach.css'
 
 const dotColor = r => (r==='High Fatigue'?'#e11d48':r==='Manage Load'?'#d97706':'#059669')
 
-export default function CoachPanel({format,team,role,weights,baseline,normalization='minmax',first,second,onWeights,records,poolCount=24}) {
+export default function CoachPanel({format,team,role,weights,baseline,normalization='minmax',first,second,onWeights,records,poolCount=78}) {
   const [excludeFatigued,setExcludeFatigued]=useState(false)
   const report=useMemo(()=>coach({format,team,role,weights,baseline,normalization,excludeFatigued},[first,second],records),
     [format,team,role,weights,baseline,normalization,excludeFatigued,first,second,records])
@@ -58,7 +58,7 @@ export default function CoachPanel({format,team,role,weights,baseline,normalizat
         </div>
         {xi.groups.map(group=><div key={group.role} className="coach-group">
           <b>{group.role} × {group.selected.length}</b>
-          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' pts · '+p.readiness+' (Load '+p.workload+'/100'+(p.safeOversCap?' · '+p.overs+'/'+p.safeOversCap+' ov':'')+')'+(xi.keepers.includes(p.name)?' · Demo WK':'')+(xi.deathBowlers.includes(p.name)?' · Death-over option':'')}><i className="readiness-dot" style={{background:dotColor(p.readiness)}}/>{p.name}{xi.keepers.includes(p.name)?' (WK)':''}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
+          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' pts · '+p.readiness+' (Load '+p.workload+'/100'+(p.safeOversCap?' · '+p.overs+'/'+p.safeOversCap+' ov':'')+')'+(xi.keepers.includes(p.name)?' · Wicketkeeper':'')+(xi.deathBowlers.includes(p.name)?' · Death-over option':'')}><i className="readiness-dot" style={{background:dotColor(p.readiness)}}/>{p.name}{xi.keepers.includes(p.name)?' (WK)':''}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
           {group.cutoffTie&&<small>{group.neutral?'No batting weight. ':''}Tie at cutoff, lower player ID selected.</small>}
         </div>)}
         {xi.closestMiss&&<p className="coach-miss"><b>Closest Miss (#12):</b> {xi.closestMiss.name} ({xi.closestMiss.role}, {xi.closestMiss.score.toFixed(2)}) missed {xi.closestMiss.gap===0?`on a tie with ${xi.closestMiss.cutoffName} (lower ID won).`:`by ${xi.closestMiss.gap.toFixed(2)} pts behind ${xi.closestMiss.cutoffName}.`}</p>}

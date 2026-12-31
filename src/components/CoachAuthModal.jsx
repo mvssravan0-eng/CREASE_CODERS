@@ -146,7 +146,7 @@ export default function CoachAuthModal({
                 type="button"
                 onClick={() => {
                   setError(null)
-                  onSignIn({ name: 'Coach Prasad', focusTeam: 'Kites' })
+                  onSignIn({ name: 'Coach Prasad', focusTeam: 'INDIA' })
                 }}
                 className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-2 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/20"
               >

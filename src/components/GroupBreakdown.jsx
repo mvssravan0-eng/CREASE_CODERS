@@ -43,7 +43,7 @@ function BreakdownTooltip({ active, payload }) {
         ))}
       </div>
       <div className="mt-2 flex justify-between border-t border-slate-400/12 pt-1.5 text-[10px] text-slate-400 tabular-nums">
-        <span>Mean SR: {g.avgStrikeRate.toFixed(1)}</span>
+        <span>Mean SR: {g.avgStrikeRate !== null ? g.avgStrikeRate.toFixed(1) : 'N/A'}</span>
         <span>Mean Econ: {formatEconomy(g.avgEconomy)}</span>
       </div>
     </div>
@@ -74,7 +74,10 @@ export default function GroupBreakdown({
       const members = fullPool.filter((p) => (groupBy === 'role' ? p.role === name : p.team === name))
       const count = members.length || 1
       const avgScore = +(members.reduce((s, p) => s + p.score, 0) / count).toFixed(2)
-      const avgStrikeRate = +(members.reduce((s, p) => s + p.strikeRate, 0) / count).toFixed(2)
+      const batters = members.filter((p) => p.ballsFaced > 0 && p.strikeRate !== null)
+      const avgStrikeRate = batters.length
+        ? +(batters.reduce((s, p) => s + p.strikeRate, 0) / batters.length).toFixed(2)
+        : null
       const bowlers = members.filter((p) => p.overs > 0)
       const avgEconomy = bowlers.length
         ? +(bowlers.reduce((s, p) => s + p.economy, 0) / bowlers.length).toFixed(2)
@@ -247,7 +250,7 @@ export default function GroupBreakdown({
                     Top: <strong className="text-slate-200">{g.topName}</strong> ({formatScore(g.topScore)})
                   </span>
                   <span>
-                    SR {g.avgStrikeRate.toFixed(1)} • Econ {formatEconomy(g.avgEconomy)}
+                    SR {g.avgStrikeRate !== null ? g.avgStrikeRate.toFixed(1) : 'N/A'} • Econ {formatEconomy(g.avgEconomy)}
                   </span>
                 </div>
               </button>

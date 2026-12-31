@@ -26,7 +26,7 @@ export default function Dashboard(){
  return <div className="crease"><div className="shell">
  <header><div className="brand"><ChartNoAxesCombined/> CREASE</div><span>PERFORMANCE LAB</span>
  <div className="controls"><Pick name="format" options={formats} value={format} set={F}/><Pick name="teams" options={['All',...teams]} value={team} set={T}/><Pick name="roles" options={['All',...roles]} value={role} set={R}/></div></header>
- <div className="intro"><h1>Player rankings</h1><span>{rows.length} players · 10 matches each · Synthetic data</span></div>
+ <div className="intro"><h1>Player rankings</h1><span>{rows.length} players · Career stats · Kaggle dataset</span></div>
  <div className="stats">{[['Top player',top.name,top.score+' points'],['Avg. strike rate',kpis.avgStrikeRate,'Runs per 100 balls'],['Best economy',kpis.bestEconomy?.economy??'N/A',kpis.bestEconomy?.name??'No bowlers'],['Most wickets',kpis.bestEconomy?Math.max(...rows.map(x=>x.wickets)):'N/A','Across 10 matches']].map(([title,n,sub])=><section key={title}><span>{title}</span><strong>{n}</strong><small>{sub}</small></section>)}</div>
  <div className="pair"><section><h2>Strategy lab</h2>
  <div className="controls">{Object.entries(presets).map(([key,val])=><button key={key} aria-pressed={keys.every(k=>val[k]===weights[k])} onClick={()=>W(val)}>{key}</button>)}</div>
@@ -50,6 +50,6 @@ export default function Dashboard(){
  {a.metrics.map((m,i)=><div key={m.key} className="duel"><span>{m.eligible?m.value:'—'}</span><div className="bar"><div style={{width:m.rating+'%',background:colors[0],marginLeft:'auto'}}/></div>{m.label}<div className="bar"><div style={{width:b.metrics[i].rating+'%',background:colors[1]}}/></div><span>{b.metrics[i].eligible?b.metrics[i].value:'—'}</span></div>)}
  {[a,b].map(p=><p key={p.id}><b>{p.name}</b> · Strongest in {p.strength.toLowerCase()}, weakest in {p.weakness.toLowerCase()}. {p.changes[0].points!==0&&'Largest shift in points from '+p.changes[0].label.toLowerCase()+' ('+signed(p.changes[0].points)+').'}</p>)}</section></div>
  <ImprovementSimulator {...{format,team,role,weights}} playerA={a} playerB={b}/>
- <details><summary>Scoring method & data source</summary>Team VC010 created 24 fictional players with AI assistance using seed 2027 for two simulated formats. Each metric is scaled 0–100 within the format before filtering. Lower economy is better. A constant metric earns 50. Scores sum the four ratings multiplied by their weight shares. Non-bowlers earn no bowling points. Strike rate is averaged per player. Equal scores share rank. Baseline ranks use the same filters as current ranks.</details>
+ <details><summary>Scoring method & data source</summary>Real international career statistics from Kaggle (notkrishna/cricket-statistics-for-all-formats, ESPNcricinfo through 2021): 78 players across T20 and ODI (156 records). Each eligible metric is scaled 0–100 within the format before filtering. Lower economy is better. A constant metric earns 50. Scores sum the four ratings multiplied by their weight shares. Non-bowlers earn no bowling points. Equal scores share rank. Baseline ranks use the same filters as current ranks.</details>
  </div></div>
 }

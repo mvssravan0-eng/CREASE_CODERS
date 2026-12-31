@@ -2,14 +2,14 @@ import { formats, teams, roles } from '../engine/cricket.mjs'
 
 export const SAMPLE_CSV = [
   'name,format,team,role,matches,ballsFaced,runs,overs,conceded,wickets',
-  'NovaX,T20,Falcons,All-rounder,10,210,365,24,148,17',
-  'Blaze,T20,Kites,Batter,10,260,442,0,0,0',
-  'Drift,T20,Tigers,Bowler,10,55,72,38,220,23',
+  'NovaX,T20,INDIA,All-rounder,10,210,365,24,148,17',
+  'Blaze,T20,AUS,Batter,10,260,442,0,0,0',
+  'Drift,T20,PAK,Bowler,10,55,72,38,220,23',
 ].join('\r\n')
 
 export const STAR_EXAMPLE = {
   name: 'Apex',
-  team: 'Falcons',
+  team: 'INDIA',
   role: 'All-rounder',
   matches: '10',
   ballsFaced: '220',
@@ -92,6 +92,7 @@ export function validateCustomPlayer(input, id) {
       conceded,
       wickets,
       economy: overs ? +(conceded / overs).toFixed(2) : null,
+      smallSample: matches < 5,
       isCustom: true,
     },
   }

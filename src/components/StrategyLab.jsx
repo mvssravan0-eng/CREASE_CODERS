@@ -249,7 +249,7 @@ export default function StrategyLab({
               className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/20"
             >
               <DatabaseZap className="h-3.5 w-3.5" />
-              Reset to Synthetic Dataset (Seed 2027)
+              Reset to Kaggle Dataset
             </button>
           )}
           {isFiltered && (

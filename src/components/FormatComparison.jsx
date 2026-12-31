@@ -226,7 +226,7 @@ export default function FormatComparison({ team, role, weights, normalization = 
               <YAxis
                 type="category"
                 dataKey="name"
-                width={66}
+                width={118}
                 tick={{ fill: '#334155', fontSize: 11, fontWeight: 500 }}
                 axisLine={false}
                 tickLine={false}

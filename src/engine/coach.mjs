@@ -53,10 +53,22 @@ function sweep(rows) {
   return segments
 }
 
-const KEEPER_IDS = new Set([1, 7, 13, 19])
-const isKeeper = p => p.role === 'Batter' && KEEPER_IDS.has(p.id)
+const KEEPERS = new Set([
+  'MS Dhoni',
+  'Q de Kock',
+  'JC Buttler',
+  'JM Bairstow',
+  'KC Sangakkara',
+  'Mushfiqur Rahim',
+  'BB McCullum',
+  'Kamran Akmal',
+  'Mohammad Shahzad',
+])
+const isKeeper = p => p.role === 'Batter' && KEEPERS.has(p.name)
 const isDeathBowler = (p, format) =>
-  p.overs >= (format === 'T20' ? 30 : 70) && p.economy !== null && p.economy <= (format === 'T20' ? 8.0 : 5.5)
+  p.overs / Math.max(1, p.matches || 10) >= (format === 'T20' ? 3.0 : 7.0) &&
+  p.economy !== null &&
+  p.economy <= (format === 'T20' ? 7.8 : 5.2)
 
 export function coach(options={}, ids=[], records) {
   const {format='T20',team='All',role='All',excludeFatigued=false} = options

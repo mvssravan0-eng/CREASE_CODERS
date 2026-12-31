@@ -322,7 +322,7 @@ export default function App() {
     setRole('All')
     setPlayerAId(null)
     setPlayerBId(null)
-    setDatasetNotice({ type: 'ok', text: 'Restored Synthetic Dataset (Seed 2027 • 48 records).' })
+    setDatasetNotice({ type: 'ok', text: 'Restored Kaggle Cricket Dataset (78 players • 156 T20I/ODI records).' })
   }
 
   const handleCoachSignIn = ({ name, focusTeam }) => {
@@ -593,7 +593,7 @@ export default function App() {
             rows={result.rows}
             totalRecords={allRecords.length}
             format={format}
-            datasetLabel={uploadedDataset ? `Custom CSV: ${uploadedDataset.name}` : 'Synthetic (Seed 2027)'}
+            datasetLabel={uploadedDataset ? `Custom CSV: ${uploadedDataset.name}` : 'Kaggle Career Stats (ODI & T20I)'}
           />
         </main>
 
@@ -603,7 +603,7 @@ export default function App() {
               <strong className="font-display tracking-wider text-white">CREASE</strong>{' '}
               — Every stat weighted. Every selection explained.
             </span>
-            <span>Team VC010 Coders &bull; PS002 &bull; SPIRIT 2027 &bull; Synthetic dataset</span>
+            <span>Team VC010 Coders &bull; PS002 &bull; SPIRIT 2027 &bull; Kaggle Cricket Dataset</span>
           </div>
         </footer>
 

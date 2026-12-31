@@ -127,7 +127,7 @@ export default function Header({
     },
     {
       topic: 'Chase',
-      title: `${chaseTop.name} tops chase (${chaseTop.strikeRate.toFixed(1)} SR)`,
+      title: `${chaseTop.name} tops chase (${chaseTop.strikeRate !== null ? `${chaseTop.strikeRate.toFixed(1)} SR` : 'N/A'})`,
       section: 'leaderboard',
       preset: 'Chase',
       t20Pos: '100% 0%',
@@ -135,7 +135,7 @@ export default function Header({
     },
     {
       topic: 'Best XI',
-      title: 'Role-balanced 11 across 4 teams',
+      title: 'Role-balanced XI across nations',
       section: 'coach',
       preset: 'Balanced',
       t20Pos: '0% 50%',
@@ -401,7 +401,7 @@ export default function Header({
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[
                 { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#3F7D00', preset: 'Balanced' },
-                { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)} • ${chaseTop.strikeRate.toFixed(1)} SR`, color: '#0284C7', preset: 'Chase' },
+                { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)}${chaseTop.strikeRate !== null ? ` • ${chaseTop.strikeRate.toFixed(1)} SR` : ''}`, color: '#0284C7', preset: 'Chase' },
                 { label: 'Defend #1', name: defendTop.name, val: defendTop.score.toFixed(2), color: '#B45309', preset: 'Defend' },
               ].map((s) => (
                 <button
@@ -457,7 +457,7 @@ export default function Header({
                   {format} Edition
                 </span>
                 <span className="on-photo-pill rounded-md border px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm">
-                  Illustrative match preview • Synthetic dataset
+                  Illustrative match photo • Kaggle career stats
                 </span>
               </div>
               <span className="on-photo-pill inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors">
