@@ -163,12 +163,12 @@ export default function PlayerComparison({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             aria-label="Select Player A"
             value={playerA.id}
             onChange={(e) => onSelectPlayerA(Number(e.target.value))}
-            className="cursor-pointer rounded-lg border border-[#C8FF3D]/40 bg-[#080D16] px-3 py-1.5 text-xs font-semibold text-[#C8FF3D] outline-none"
+            className="min-w-0 flex-1 sm:flex-none cursor-pointer rounded-lg border border-[#C8FF3D]/40 bg-[#080D16] px-3 py-1.5 text-xs font-semibold text-[#C8FF3D] outline-none"
           >
             {rows.map((p) => (
               <option key={p.id} value={p.id} className="bg-[#0D1522] text-white">
@@ -181,7 +181,7 @@ export default function PlayerComparison({
             type="button"
             onClick={onSwap}
             title="Swap players"
-            className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-lg border border-slate-400/20 bg-[#080D16] text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
+            className="cursor-pointer shrink-0 flex h-8 w-8 items-center justify-center rounded-lg border border-slate-400/20 bg-[#080D16] text-slate-300 transition-colors hover:border-slate-300/40 hover:text-white"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
           </button>
@@ -190,7 +190,7 @@ export default function PlayerComparison({
             aria-label="Select Player B"
             value={playerB.id}
             onChange={(e) => onSelectPlayerB(Number(e.target.value))}
-            className="cursor-pointer rounded-lg border border-[#38BDF8]/40 bg-[#080D16] px-3 py-1.5 text-xs font-semibold text-[#38BDF8] outline-none"
+            className="min-w-0 flex-1 sm:flex-none cursor-pointer rounded-lg border border-[#38BDF8]/40 bg-[#080D16] px-3 py-1.5 text-xs font-semibold text-[#38BDF8] outline-none"
           >
             {rows.map((p) => (
               <option key={p.id} value={p.id} className="bg-[#0D1522] text-white">

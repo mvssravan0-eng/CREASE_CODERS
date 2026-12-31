@@ -47,11 +47,21 @@ export default function CoachPanel({format,team,role,weights,baseline,normalizat
           </label>
         </div>
         <p>All {poolCount} {format} players · Current weights · Team and role filters excluded to fill all 11 slots.</p>
+        <div className="coach-constraints" aria-label="XI balance checks">
+          {[
+            [`BAT ${xi.constraints.batters}/4`, xi.constraints.batters===4],
+            [`AR ${xi.constraints.allRounders}/3`, xi.constraints.allRounders===3],
+            [`BOWL ${xi.constraints.bowlers}/4`, xi.constraints.bowlers===4],
+            [`WK ${xi.constraints.keepers}/1`, xi.constraints.keepers>=1],
+            [`Death Bowl ${xi.constraints.deathBowlers}/2+`, xi.constraints.deathBowlers>=2],
+          ].map(([label,ok])=><em key={label} className={ok?'ok':'warn'}>{ok?'✓ ':'! '}{label}</em>)}
+        </div>
         {xi.groups.map(group=><div key={group.role} className="coach-group">
           <b>{group.role} × {group.selected.length}</b>
-          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' pts · '+p.readiness+' (Load '+p.workload+'/100'+(p.safeOversCap?' · '+p.overs+'/'+p.safeOversCap+' ov':'')+')'}><i className="readiness-dot" style={{background:dotColor(p.readiness)}}/>{p.name}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
+          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' pts · '+p.readiness+' (Load '+p.workload+'/100'+(p.safeOversCap?' · '+p.overs+'/'+p.safeOversCap+' ov':'')+')'+(xi.keepers.includes(p.name)?' · Demo WK':'')+(xi.deathBowlers.includes(p.name)?' · Death-over option':'')}><i className="readiness-dot" style={{background:dotColor(p.readiness)}}/>{p.name}{xi.keepers.includes(p.name)?' (WK)':''}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
           {group.cutoffTie&&<small>{group.neutral?'No batting weight. ':''}Tie at cutoff, lower player ID selected.</small>}
         </div>)}
+        {xi.closestMiss&&<p className="coach-miss"><b>Closest Miss (#12):</b> {xi.closestMiss.name} ({xi.closestMiss.role}, {xi.closestMiss.score.toFixed(2)}) missed {xi.closestMiss.gap===0?`on a tie with ${xi.closestMiss.cutoffName} (lower ID won).`:`by ${xi.closestMiss.gap.toFixed(2)} pts behind ${xi.closestMiss.cutoffName}.`}</p>}
         <p>{xi.entrants.length?'+ Joined since baseline: '+xi.entrants.join(', '):'Same squad as the baseline.'}</p>
       </div>
     </div>

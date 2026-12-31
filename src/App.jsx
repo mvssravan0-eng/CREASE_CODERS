@@ -103,14 +103,34 @@ export default function App() {
     }
   }
 
+  const showToast = (msg) => {
+    setPinNotice(msg)
+    window.clearTimeout(pinTimerRef.current)
+    pinTimerRef.current = window.setTimeout(() => setPinNotice(null), 2600)
+  }
+
   const handlePinBaseline = () => {
     const next = { ...weights }
     setBaseline(next)
     const label = detectPresetName(next, presets)
-    setPinNotice(`Pinned "${label}" as What-If baseline`)
-    window.clearTimeout(pinTimerRef.current)
-    pinTimerRef.current = window.setTimeout(() => setPinNotice(null), 2600)
+    showToast(`Pinned "${label}" as What-If baseline`)
   }
+
+  const handleResetAll = () => {
+    setTeam('All')
+    setRole('All')
+    setNormalization('minmax')
+    setWeights({ ...presets.Balanced })
+    setBaseline({ ...presets.Balanced })
+    showToast('Reset filters & weights to Balanced')
+  }
+
+  const canResetAll =
+    team !== 'All' ||
+    role !== 'All' ||
+    normalization !== 'minmax' ||
+    activePresetName !== 'Balanced' ||
+    baselineName !== 'Balanced'
 
   const handleRevertToBaseline = () => {
     setWeights({ ...baseline })
@@ -168,11 +188,9 @@ export default function App() {
     }
     if (copied) {
       setShareCopied(true)
-      setPinNotice('Copied shareable scenario link')
+      showToast('Link copied!')
       window.clearTimeout(shareTimerRef.current)
-      window.clearTimeout(pinTimerRef.current)
       shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2200)
-      pinTimerRef.current = window.setTimeout(() => setPinNotice(null), 2600)
     }
   }
 
@@ -187,12 +205,14 @@ export default function App() {
     const href = URL.createObjectURL(blob)
     const link = document.createElement('a')
     const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const filename = `crease-${slug(format)}-${slug(team)}-${slug(role)}.csv`
     link.href = href
-    link.download = `crease-${slug(format)}-${slug(team)}-${slug(role)}.csv`
+    link.download = filename
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
     window.setTimeout(() => URL.revokeObjectURL(href), 1000)
+    showToast(`CSV exported! (${filename})`)
   }
 
   const handleAddCustomPlayers = (added) => {
@@ -200,6 +220,7 @@ export default function App() {
     if (added.length === 1 && added[0].format === format) {
       setPlayerAId(added[0].id)
     }
+    showToast(added.length === 1 ? `Added ${added[0].name} to rankings` : `Imported ${added.length} custom players`)
   }
 
   const handleRemoveCustomPlayer = (id) => {
@@ -216,6 +237,7 @@ export default function App() {
   }
 
   const handlePrintBrief = () => {
+    showToast('Opening printable scouting brief...')
     window.print()
   }
 
@@ -375,6 +397,8 @@ export default function App() {
             customDatasetName={uploadedDataset?.name ?? null}
             datasetNotice={datasetNotice}
             onResetDataset={handleResetDataset}
+            canResetAll={canResetAll}
+            onResetAll={handleResetAll}
           />
 
           {/* Weighted Stacked Bar + Scatter Plot */}
@@ -487,6 +511,16 @@ export default function App() {
           onRemovePlayer={handleRemoveCustomPlayer}
           onClearCustom={handleClearCustomPlayers}
         />
+
+        {pinNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="no-print fixed bottom-4 right-4 z-50 rounded-xl border border-[#C8FF3D]/45 bg-[#0D1522]/96 px-4 py-2.5 text-xs font-semibold text-[#C8FF3D] shadow-2xl backdrop-blur-sm"
+          >
+            {pinNotice}
+          </div>
+        )}
       </div>
     </MotionConfig>
   )

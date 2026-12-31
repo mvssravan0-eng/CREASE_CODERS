@@ -38,6 +38,8 @@ export default function StrategyLab({
   customDatasetName = null,
   datasetNotice = null,
   onResetDataset,
+  canResetAll = false,
+  onResetAll,
 }) {
   const isFiltered = team !== 'All' || role !== 'All'
   const normInfo = normalizationMeta[normalization] ?? normalizationMeta.minmax
@@ -258,6 +260,16 @@ export default function StrategyLab({
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Clear Filters
+            </button>
+          )}
+          {canResetAll && onResetAll && (
+            <button
+              type="button"
+              onClick={onResetAll}
+              className="cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-400/25 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Filters &amp; Weights
             </button>
           )}
           {hasDeltaFromBaseline && (

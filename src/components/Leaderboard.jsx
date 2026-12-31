@@ -123,11 +123,12 @@ export default function Leaderboard({
         </div>
       </div>
 
-      {/* Table Header (Desktop) */}
-      <div className="hidden md:grid grid-cols-[52px_68px_minmax(150px,1.2fr)_110px_110px_minmax(180px,1.4fr)_104px] items-center gap-3 border-b border-slate-400/12 bg-[#0D1522] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+      {/* Table Header & Animated Rows (scroll cleanly at tablet width with sticky Player column) */}
+      <div className="overflow-x-auto">
+      <div className="hidden md:grid md:min-w-[840px] grid-cols-[52px_68px_minmax(170px,1.25fr)_110px_110px_minmax(170px,1.35fr)_104px] items-center gap-3 border-b border-slate-400/12 bg-[#0D1522] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
         <span>Rank</span>
         <span>Move</span>
-        <span>Player</span>
+        <span className="md:sticky md:left-0 md:z-10 md:bg-[#0D1522] md:pr-2">Player</span>
         <span>Team / Role</span>
         <span className="text-right">Score</span>
         <span>Contribution Breakdown</span>
@@ -135,7 +136,7 @@ export default function Leaderboard({
       </div>
 
       {/* Animated Rows */}
-      <div className="divide-y divide-slate-400/10">
+      <div className="divide-y divide-slate-400/10 md:min-w-[840px]">
         <AnimatePresence initial={false}>
           {visibleRows.map((p) => {
             const expanded = expandedId === p.id
@@ -170,7 +171,7 @@ export default function Leaderboard({
                       setExpandedId(expanded ? null : p.id)
                     }
                   }}
-                  className="grid cursor-pointer grid-cols-[44px_1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5 md:grid-cols-[52px_68px_minmax(150px,1.2fr)_110px_110px_minmax(180px,1.4fr)_104px]"
+                  className="grid cursor-pointer grid-cols-[44px_1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5 md:grid-cols-[52px_68px_minmax(170px,1.25fr)_110px_110px_minmax(170px,1.35fr)_104px]"
                 >
                   {/* Rank */}
                   <div className="flex items-center gap-1">
@@ -193,8 +194,8 @@ export default function Leaderboard({
                   </div>
 
                   {/* Player */}
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                  <div className={`min-w-0 md:sticky md:left-0 md:z-10 md:py-0.5 md:pr-2 ${isTop ? 'md:bg-[#152130]' : 'md:bg-[#101A2B]'}`}>
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate font-display text-sm font-bold text-white">
                         {p.name}
                       </span>
@@ -465,6 +466,7 @@ export default function Leaderboard({
             No players match &ldquo;{query}&rdquo;. Clear the search to view all {rows.length} ranked players.
           </div>
         )}
+      </div>
       </div>
     </section>
   )

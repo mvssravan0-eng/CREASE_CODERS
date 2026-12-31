@@ -16,4 +16,9 @@
 .coach-fatigue-toggle{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #334155;border-radius:8px;background:#080d16;color:#e2e8f0;font-size:12px;cursor:pointer}
 .coach-fatigue-toggle input{accent-color:#c8ff3d;cursor:pointer}
 .readiness-dot{display:inline-block;width:7px;height:7px;border-radius:999px;margin-right:6px;vertical-align:middle}
+.coach-constraints{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.coach-constraints em{font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid #334155;font-variant-numeric:tabular-nums}
+.coach-constraints em.ok{border-color:rgba(52,211,153,.4);background:rgba(16,185,129,.1);color:#6ee7b7}
+.coach-constraints em.warn{border-color:rgba(251,191,36,.4);background:rgba(245,158,11,.1);color:#fcd34d}
+.coach-miss{margin-top:12px;padding:8px 11px;border-radius:8px;border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.08);font-size:13px;color:#e2e8f0}
 @media(max-width:760px){.coach-grid{grid-template-columns:1fr;gap:0}}

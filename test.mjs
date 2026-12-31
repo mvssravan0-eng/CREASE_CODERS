@@ -187,5 +187,11 @@ for(const format of formats){
   const safe=coach({format,excludeFatigued:true})
   assert(safe.fitnessSwaps.length>0)
   assert(safe.xi.groups.flatMap(g=>g.selected).every(p=>p.readiness!=='High Fatigue'))
+  const baseCoach=coach({format})
+  assert.equal(baseCoach.xi.constraints.batters,4)
+  assert.equal(baseCoach.xi.constraints.allRounders,3)
+  assert.equal(baseCoach.xi.constraints.bowlers,4)
+  assert(baseCoach.xi.closestMiss && baseCoach.xi.closestMiss.gap>=0)
+  console.log(format,'XI constraints:',baseCoach.xi.constraints,'WK:',baseCoach.xi.keepers,'Death:',baseCoach.xi.deathBowlers,'ClosestMiss:',baseCoach.xi.closestMiss)
 }
 console.log('Fitness & Workload readiness checks and fatigue-safe XI swaps passed')

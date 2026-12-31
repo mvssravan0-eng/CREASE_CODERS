@@ -374,7 +374,7 @@ export default function Header({
             </div>
 
             {/* Live Strategy Mini-Metrics */}
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[
                 { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#C8FF3D', preset: 'Balanced' },
                 { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)} • ${chaseTop.strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },

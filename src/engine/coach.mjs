@@ -53,6 +53,11 @@ function sweep(rows) {
   return segments
 }
 
+const KEEPER_IDS = new Set([1, 7, 13, 19])
+const isKeeper = p => p.role === 'Batter' && KEEPER_IDS.has(p.id)
+const isDeathBowler = (p, format) =>
+  p.overs >= (format === 'T20' ? 30 : 70) && p.economy !== null && p.economy <= (format === 'T20' ? 8.0 : 5.5)
+
 export function coach(options={}, ids=[], records) {
   const {format='T20',team='All',role='All',excludeFatigued=false} = options
   const validTeams = records ? ['All', ...new Set([...teams, ...records.map(r => r.team)])] : ['All', ...teams]
@@ -64,10 +69,36 @@ export function coach(options={}, ids=[], records) {
   const second = rows.find(p=>p.id===ids[1] && p!==first) || rows.find(p=>p!==first)
   const all = team==='All' && role==='All' ? rows : analyze({...options,role:'All',team:'All'}, records).rows
   const baseXI = selectXI(all,shares)
-  const xi = excludeFatigued ? selectXI(all.filter(p=>p.readiness!=='High Fatigue'),shares) : baseXI
+  const xiPool = excludeFatigued ? all.filter(p=>p.readiness!=='High Fatigue') : all
+  const xi = excludeFatigued ? selectXI(xiPool,shares) : baseXI
   const previous = selectXI([...all].sort((a,b)=>b.oldScore-a.oldScore || a.id-b.id),shares)
   const priorIds = new Set(previous.groups.flatMap(g=>g.selected.map(p=>p.id)))
-  xi.entrants = xi.groups.flatMap(g=>g.selected.filter(p=>!priorIds.has(p.id)).map(p=>p.name))
+  const squad = xi.groups.flatMap(g=>g.selected)
+  const squadIds = new Set(squad.map(p=>p.id))
+  xi.entrants = squad.filter(p=>!priorIds.has(p.id)).map(p=>p.name)
+  xi.keepers = squad.filter(isKeeper).map(p=>p.name)
+  xi.deathBowlers = squad.filter(p=>isDeathBowler(p,format)).map(p=>p.name)
+  xi.constraints = {
+    batters: xi.groups[0].selected.length,
+    allRounders: xi.groups[1].selected.length,
+    bowlers: xi.groups[2].selected.length,
+    keepers: xi.keepers.length,
+    deathBowlers: xi.deathBowlers.length,
+  }
+  const misses = xi.groups.flatMap(g => {
+    const cutoff = g.selected.at(-1)
+    if (!cutoff) return []
+    const next = xiPool.find(p => p.role === g.role && !squadIds.has(p.id))
+    if (!next) return []
+    return [{
+      name: next.name,
+      role: g.role,
+      score: next.score,
+      cutoffName: cutoff.name,
+      gap: round(cutoff.score - next.score),
+    }]
+  }).sort((a,b)=>a.gap-b.gap || b.score-a.score)
+  xi.closestMiss = misses[0] ?? null
   const fitnessSwaps = []
   if (excludeFatigued) {
     baseXI.groups.forEach((bg, idx) => {
