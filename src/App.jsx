@@ -335,9 +335,9 @@ export default function App() {
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-300/80 sm:px-6">
             <span>
               <strong className="font-display tracking-wider text-white">CREASE</strong>{' '}
-              — Synthetic Cricket Performance Analytics (Team VC010 &bull; PS002)
+              — Every stat weighted. Every selection explained.
             </span>
-            <span>Seed 2027 &bull; 24 fictional players &bull; 48 T20/ODI records</span>
+            <span>Team VC010 Coders &bull; PS002 &bull; SPIRIT 2027 &bull; Synthetic dataset</span>
           </div>
         </footer>
       </div>
