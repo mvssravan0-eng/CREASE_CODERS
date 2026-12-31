@@ -1,3 +1,6 @@
+import CoachPanel from './starter/CoachPanel.jsx'
+import ImprovementSimulator from './starter/ImprovementSimulator.jsx'
+import './starter/integration.css'
 import { useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { analyze, teams, roles, formats, presets } from './engine/cricket.mjs'
@@ -203,6 +206,16 @@ export default function App() {
             onSelectPlayerB={setPlayerBId}
             onSwap={handleSwapPlayers}
           />
+
+          <div className="analytics-extension">
+            <ImprovementSimulator {...{format,team,role,weights}}
+              playerA={resolvedPlayerA} playerB={resolvedPlayerB} />
+          </div>
+          <div className="analytics-extension">
+            <CoachPanel {...{format,team,role,weights,baseline}}
+              first={resolvedPlayerA?.id} second={resolvedPlayerB?.id}
+              onWeights={setWeights} />
+          </div>
 
           {/* What-If Scenario Engine */}
           <WhatIfEngine
