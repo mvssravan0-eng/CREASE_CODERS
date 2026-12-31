@@ -14,13 +14,13 @@ import './Cover.css'
 
 const NAV_LINKS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'cards', label: 'Cards' },
   { id: 'visuals', label: 'Charts' },
   { id: 'breakdown', label: 'Roles' },
   { id: 'leaderboard', label: 'Rankings' },
   { id: 'compare', label: 'Compare' },
   { id: 'coach', label: 'Best XI' },
   { id: 'formats', label: 'Formats' },
-  { id: 'methodology', label: 'Method' },
 ]
 
 function CreaseLogo() {

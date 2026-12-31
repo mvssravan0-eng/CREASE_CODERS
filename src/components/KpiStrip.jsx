@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { Trophy, Zap, ShieldCheck, Users, TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import { formatEconomy, formatScore, formatSigned } from '../utils/format.js'
+import PlayerAvatar from './PlayerAvatar.jsx'
 
 function DeltaBadge({ delta }) {
   if (!delta) {
@@ -46,10 +47,13 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
       accent: '#65A30D',
       content: top ? (
         <>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="font-display text-2xl font-bold tracking-tight text-white truncate">
-              {top.name}
-            </span>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <PlayerAvatar player={top} size={38} rounded="rounded-xl" />
+              <span className="font-display text-2xl font-bold tracking-tight text-white truncate">
+                {top.name}
+              </span>
+            </div>
             <span className="font-display text-2xl font-bold text-[#C8FF3D] tabular-nums shrink-0">
               {formatScore(top.score)}
             </span>

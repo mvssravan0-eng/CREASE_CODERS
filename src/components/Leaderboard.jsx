@@ -19,6 +19,7 @@ import {
   formatScore,
   formatSigned,
 } from '../utils/format.js'
+import PlayerAvatar from './PlayerAvatar.jsx'
 
 function RankDelta({ delta }) {
   if (delta > 0) {
@@ -196,6 +197,7 @@ export default function Leaderboard({
                   {/* Player */}
                   <div className={`min-w-0 md:sticky md:left-0 md:z-10 md:py-0.5 md:pr-2 ${isTop ? 'md:bg-[#152130]' : 'md:bg-[#101A2B]'}`}>
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <PlayerAvatar player={p} size={30} rounded="rounded-full" />
                       <span className="truncate font-display text-sm font-bold text-white">
                         {p.name}
                       </span>

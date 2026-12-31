@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, GitCompare, Award, AlertCircle } from 'lucide-react'
 import { METRIC_META, ROLE_COLORS, formatEconomy, formatScore, formatSigned } from '../utils/format.js'
+import PlayerAvatar from './PlayerAvatar.jsx'
 
 function H2HTooltip({ active, payload, label, nameA, nameB }) {
   if (!active || !payload?.length) return null
@@ -60,8 +61,11 @@ function PlayerBadge({ player, accent, tag }) {
           Rank #{player.rank}
         </span>
       </div>
-      <div className="mt-2 flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-xl font-bold text-white truncate">{player.name}</h3>
+      <div className="mt-2.5 flex items-center justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <PlayerAvatar player={player} size={56} rounded="rounded-xl" className="shadow-sm" />
+          <h3 className="font-display text-xl font-bold text-white truncate">{player.name}</h3>
+        </div>
         <span className="font-display text-xl font-bold tabular-nums" style={{ color: accent }}>
           {formatScore(player.score)}
         </span>

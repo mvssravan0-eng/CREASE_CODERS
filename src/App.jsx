@@ -8,6 +8,7 @@ import Header from './components/Header.jsx'
 import KpiStrip from './components/KpiStrip.jsx'
 import StrategyLab from './components/StrategyLab.jsx'
 import ChartsGrid from './components/ChartsGrid.jsx'
+import PlayerCards from './components/PlayerCards.jsx'
 import GroupBreakdown from './components/GroupBreakdown.jsx'
 import Leaderboard from './components/Leaderboard.jsx'
 import PlayerComparison from './components/PlayerComparison.jsx'
@@ -455,6 +456,16 @@ export default function App() {
             team={team}
             role={role}
             formatPoolCount={formatPoolCount}
+          />
+
+          {/* Interactive 3D Squad Player Trading Cards */}
+          <PlayerCards
+            rows={result.rows}
+            format={format}
+            playerAId={resolvedPlayerA?.id}
+            playerBId={resolvedPlayerB?.id}
+            onSelectPlayerA={setPlayerAId}
+            onSelectPlayerB={setPlayerBId}
           />
 
           {/* Strategy Lab & Filters */}
