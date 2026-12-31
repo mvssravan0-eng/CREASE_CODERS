@@ -1,127 +1,57 @@
-import { Pin } from 'lucide-react'
+import {useState,useRef} from 'react'
+import {Menu, X, Search, ChevronDown, ChevronRight} from 'lucide-react'
+import {analyze,presets,players} from '../engine/cricket.mjs'
+import '@fontsource-variable/outfit'
+import '@fontsource/anton'
+import './Cover.css'
 
-const NAV_LINKS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'visuals', label: 'Visuals' },
-  { id: 'leaderboard', label: 'Rankings' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'whatif', label: 'What-If' },
-  { id: 'methodology', label: 'Method' },
-]
-
-export function CreaseLogo() {
-  return (
-    <svg
-      width="32"
-      height="32"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="32" height="32" rx="8" fill="#101A2B" stroke="rgba(200,255,61,0.35)" />
-      {/* Three stumps */}
-      <rect x="9.5" y="7.5" width="2.2" height="15" rx="1.1" fill="#E2E8F0" />
-      <rect x="14.9" y="7.5" width="2.2" height="15" rx="1.1" fill="#C8FF3D" />
-      <rect x="20.3" y="7.5" width="2.2" height="15" rx="1.1" fill="#E2E8F0" />
-      {/* Bails */}
-      <rect x="9.2" y="6.2" width="13.6" height="1.8" rx="0.9" fill="#38BDF8" />
-      {/* Popping crease line */}
-      <line x1="6" y1="25" x2="26" y2="25" stroke="#C8FF3D" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-export default function Header({
-  format,
-  formats,
-  onFormatChange,
-  baselineName,
-  activePresetName,
-  hasDeltaFromBaseline,
-}) {
-  return (
-    <header className="sticky top-0 z-40 border-b border-slate-400/15 bg-[#080D16]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Brand */}
-        <a href="#overview" className="flex items-center gap-3 group">
-          <CreaseLogo />
-          <div className="leading-none">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-bold tracking-[0.12em] text-white group-hover:text-[#C8FF3D] transition-colors">
-                CREASE
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded border border-[#C8FF3D]/30 bg-[#C8FF3D]/10 px-1.5 py-0.5 font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C8FF3D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF3D]" />
-                Live
-              </span>
-            </div>
-            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
-              Cricket Performance Analyzer
-            </p>
-          </div>
-        </a>
-
-        {/* Section Nav (Desktop) */}
-        <nav className="hidden xl:flex items-center gap-1 rounded-lg border border-slate-400/15 bg-[#0D1522] p-1">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className="rounded-md px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/80 hover:text-white"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          {/* Baseline chip */}
-          <a
-            href="#whatif"
-            className={`hidden md:flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-              hasDeltaFromBaseline
-                ? 'border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
-                : 'border-slate-400/15 bg-[#0D1522] text-slate-300 hover:border-slate-400/30'
-            }`}
-            title="Pinned What-If baseline strategy"
-          >
-            <Pin className="h-3.5 w-3.5" />
-            <span>Base: {baselineName}</span>
-            {activePresetName !== baselineName && (
-              <span className="ml-1 rounded bg-[#C8FF3D]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#C8FF3D]">
-                vs {activePresetName}
-              </span>
-            )}
-          </a>
-
-          {/* Format segmented toggle */}
-          <div
-            className="flex items-center rounded-lg border border-slate-400/15 bg-[#0D1522] p-0.5"
-            role="group"
-            aria-label="Cricket format"
-          >
-            {formats.map((f) => {
-              const active = f === format
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => onFormatChange(f)}
-                  className={`cursor-pointer rounded-md px-3 py-1.5 font-display text-xs font-semibold tracking-wider transition-all ${
-                    active
-                      ? 'bg-[#C8FF3D] text-[#080D16] shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {f}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+const links = {overview:'Dashboard',leaderboard:'Rankings',compare:'Compare',visuals:'Charts',whatif:'What-if',coach:'Playing XI',simulator:'Simulator',methodology:'Method'}
+export default function Header({format,formats,onFormatChange,onPlayer,onStory}) {
+  const [menu,setMenu]=useState(false)
+  const [query,search]=useState('')
+  const dialog=useRef()
+  const ranks=analyze({format}).rows
+  const defend=analyze({format,weights:presets.Defend}).rows
+  const chase=analyze({format,weights:presets.Chase}).rows
+  const best=[...ranks].sort((a,b)=>b.strikeRate-a.strikeRate)[0]
+  const [leader,second]=ranks
+  const stories=[
+    ['Bowling',defend[0].name+' takes the top spot when defending a total','leaderboard','Defend'],
+    ['Player rankings',chase[0].name+' leads the chase with a strike rate of '+chase[0].strikeRate,'leaderboard','Chase'],
+    ['Selection','Who makes the best XI across all four teams?','coach'],
+    ['Head to head',leader.name+' vs '+second.name+' — where the points are won','compare'],
+    ['Performance','Can '+second.name+' close the gap on '+leader.name+'?','simulator'],
+    ['Batting',best.name+' sets the pace in the strike rate charts','visuals']
+  ]
+  const jump=id=>requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView())
+  const open=(id,preset='Balanced')=>{onStory(preset);jump(id)}
+  return <div className="cover" id="home">
+    <div className="campaign"><a href="#home"><b>CRICKET LAB</b><span>SEASON 2027 · {format}</span></a><i/><a href="#overview" className="outline-link">Dashboard <ChevronRight size={16}/></a></div>
+    <header className="sports-nav">
+      <a href="#home" className="wordmark"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/><path d="M24 1Q6 16 13 39M30 2Q12 20 19 39" fill="none" stroke="#01185e" strokeWidth="3"/></svg>CREASE</a>
+      <button className="drop" aria-label="Explore sections" aria-expanded={menu} onClick={()=>setMenu(!menu)}><ChevronDown/></button>
+      <nav>{Object.entries(links).slice(0,6).map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
+      <button className="finder" aria-label="Search players" onClick={()=>{setMenu(false);search('');dialog.current.showModal()}}><span>Search</span><Search size={21}/></button>
+      <div className="formats">{formats.map(f=><button key={f} aria-pressed={format===f} onClick={()=>onFormatChange(f)}>{f}</button>)}</div>
+      <button aria-label="Section menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+      {menu&&<div className="section-list">{Object.entries(links).map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</div>}
     </header>
-  )
+    <dialog ref={dialog} className="players-search">
+      <button aria-label="Close search" onClick={()=>dialog.current.close()}><X/></button>
+      <h2>Find a player</h2>
+      <input aria-label="Search by player or team" autoFocus placeholder="Player or team" value={query} onChange={e=>search(e.target.value)}/>
+      <div>{players.filter(p=>p.format===format&&(p.name+' '+p.team).toLowerCase().includes(query.trim().toLowerCase())).map(p=>
+        <button key={p.id} onClick={()=>{onPlayer(p.id);dialog.current.close();jump('compare')}}>{p.name}<span>{p.team} · {p.role}</span></button>)}</div>
+    </dialog>
+    <button className="lead-story" onClick={()=>open('leaderboard')}>
+      <span>{format} player rankings</span>
+      <strong>{leader.name} leads the {format} rankings as {second.name} takes second place</strong>
+      <small>Balanced strategy · 24 players</small>
+    </button>
+    <div className="story-row">{stories.map(([topic,title,id,preset],i)=>
+      <button className="story" key={topic} onClick={()=>open(id,preset)}>
+        <div className="story-image" style={{backgroundPosition:(i%2)*100+'% '+Math.floor(i/2)*50+'%'}}/>
+        <span>{topic}</span><strong>{title}</strong><small>{format} · {preset||'Balanced'}</small>
+      </button>)}</div>
+  </div>
 }
