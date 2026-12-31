@@ -195,3 +195,34 @@ for(const format of formats){
   console.log(format,'XI constraints:',baseCoach.xi.constraints,'WK:',baseCoach.xi.keepers,'Death:',baseCoach.xi.deathBowlers,'ClosestMiss:',baseCoach.xi.closestMiss)
 }
 console.log('Fitness & Workload readiness checks and fatigue-safe XI swaps passed')
+
+import {
+  createEmptyStore,
+  parseStore,
+  signInCoach,
+  signOutCoach,
+  savePresetToProfile,
+  removePresetFromProfile,
+  updateProfileCustomPlayers,
+  deleteCoachProfile,
+} from './src/utils/coachProfile.js'
+assert.deepEqual(parseStore('{corrupted json'),createEmptyStore())
+const s0=createEmptyStore()
+assert(signInCoach(s0,{name:'   '}).error)
+const s1=signInCoach(s0,{name:'Coach Prasad',focusTeam:'Kites'})
+assert.equal(s1.profile.id,'coach-prasad')
+let store=savePresetToProfile(s1.store,s1.profile.id,{name:'Finals',format:'T20',team:'All',role:'All',normalization:'zscore',weights:presets.Defend})
+store=updateProfileCustomPlayers(store,s1.profile.id,[star.player])
+assert.equal(store.profiles['coach-prasad'].presets.length,1)
+assert.equal(store.profiles['coach-prasad'].presets[0].normalization,'zscore')
+assert.equal(store.profiles['coach-prasad'].customPlayers.length,1)
+const reloaded=parseStore(JSON.stringify(store))
+assert.equal(reloaded.activeCoachId,'coach-prasad')
+const presetId=reloaded.profiles['coach-prasad'].presets[0].id
+const afterDel=removePresetFromProfile(reloaded,'coach-prasad',presetId)
+assert.equal(afterDel.profiles['coach-prasad'].presets.length,0)
+const signedOut=signOutCoach(afterDel)
+assert.equal(signedOut.activeCoachId,null)
+const removed=deleteCoachProfile(signedOut,'coach-prasad')
+assert.deepEqual(removed.profiles,{})
+console.log('Optional local Coach Workspace checks passed')

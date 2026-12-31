@@ -15,9 +15,20 @@ import FormatComparison from './components/FormatComparison.jsx'
 import WhatIfEngine from './components/WhatIfEngine.jsx'
 import MethodologyPanel from './components/MethodologyPanel.jsx'
 import TestPlayerModal from './components/TestPlayerModal.jsx'
+import CoachAuthModal from './components/CoachAuthModal.jsx'
 import { METRIC_KEYS, detectPresetName } from './utils/format.js'
 import { parseScenarioParams, buildScenarioUrl, buildLeaderboardCsv } from './utils/scenario.js'
 import { DATASET_SAMPLE_CSV, parseDatasetCsv } from './utils/customPlayers.js'
+import {
+  loadCoachStore,
+  saveCoachStore,
+  signInCoach,
+  signOutCoach,
+  savePresetToProfile,
+  removePresetFromProfile,
+  updateProfileCustomPlayers,
+  deleteCoachProfile,
+} from './utils/coachProfile.js'
 
 export default function App() {
   const [initialScenario] = useState(() => parseScenarioParams(window.location.search))
@@ -31,12 +42,33 @@ export default function App() {
   const [playerBId, setPlayerBId] = useState(initialScenario.playerBId)
   const [pinNotice, setPinNotice] = useState(null)
   const [shareCopied, setShareCopied] = useState(false)
-  const [customPlayers, setCustomPlayers] = useState([])
+  const [coachStore, setCoachStore] = useState(() => loadCoachStore())
+  const [customPlayers, setCustomPlayers] = useState(() => {
+    const initial = loadCoachStore()
+    return initial.activeCoachId ? initial.profiles[initial.activeCoachId]?.customPlayers ?? [] : []
+  })
   const [uploadedDataset, setUploadedDataset] = useState(null)
   const [datasetNotice, setDatasetNotice] = useState(null)
   const [testModalOpen, setTestModalOpen] = useState(false)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
   const pinTimerRef = useRef(null)
   const shareTimerRef = useRef(null)
+
+  const activeCoach = coachStore.activeCoachId ? coachStore.profiles[coachStore.activeCoachId] ?? null : null
+
+  useEffect(() => {
+    saveCoachStore(coachStore)
+  }, [coachStore])
+
+  useEffect(() => {
+    if (!coachStore.activeCoachId) return
+    setCoachStore((prev) => {
+      if (!prev.activeCoachId) return prev
+      const existing = prev.profiles[prev.activeCoachId]?.customPlayers ?? []
+      if (JSON.stringify(existing) === JSON.stringify(customPlayers)) return prev
+      return updateProfileCustomPlayers(prev, prev.activeCoachId, customPlayers)
+    })
+  }, [customPlayers, coachStore.activeCoachId])
 
   useEffect(() => () => {
     window.clearTimeout(pinTimerRef.current)
@@ -290,6 +322,62 @@ export default function App() {
     setDatasetNotice({ type: 'ok', text: 'Restored Synthetic Dataset (Seed 2027 • 48 records).' })
   }
 
+  const handleCoachSignIn = ({ name, focusTeam }) => {
+    const res = signInCoach(coachStore, { name, focusTeam })
+    if (res.error) return res
+    setCoachStore(res.store)
+    setCustomPlayers(res.profile.customPlayers ?? [])
+    showToast(`Signed in as ${res.profile.name} (local workspace)`)
+    return { ok: true }
+  }
+
+  const handleCoachSignOut = () => {
+    setCoachStore((prev) => signOutCoach(prev))
+    setCustomPlayers([])
+    setAuthModalOpen(false)
+    showToast('Signed out — returned to clean guest pool')
+  }
+
+  const handleDeleteCoachProfile = () => {
+    if (!activeCoach) return
+    const removedName = activeCoach.name
+    setCoachStore((prev) => deleteCoachProfile(prev, activeCoach.id))
+    setCustomPlayers([])
+    setAuthModalOpen(false)
+    showToast(`Deleted local profile "${removedName}"`)
+  }
+
+  const handleSaveCoachPreset = (presetName) => {
+    if (!activeCoach) return
+    setCoachStore((prev) =>
+      savePresetToProfile(prev, activeCoach.id, {
+        name: presetName,
+        format,
+        team,
+        role,
+        normalization,
+        weights,
+      }),
+    )
+    showToast(`Saved preset "${presetName}"`)
+  }
+
+  const handleLoadCoachPreset = (preset) => {
+    setFormat(preset.format)
+    setTeam(activeTeams.includes(preset.team) ? preset.team : 'All')
+    setRole(preset.role)
+    setNormalization(preset.normalization)
+    setWeights({ ...preset.weights })
+    setAuthModalOpen(false)
+    showToast(`Loaded preset "${preset.name}"`)
+  }
+
+  const handleDeleteCoachPreset = (presetId) => {
+    if (!activeCoach) return
+    setCoachStore((prev) => removePresetFromProfile(prev, activeCoach.id, presetId))
+    showToast('Deleted saved preset')
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
@@ -305,6 +393,8 @@ export default function App() {
           records={allRecords}
           formatPoolCount={formatPoolCount}
           normalization={normalization}
+          activeCoach={activeCoach}
+          onOpenAuth={() => setAuthModalOpen(true)}
         />
 
         <main className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -510,6 +600,21 @@ export default function App() {
           onAddPlayers={handleAddCustomPlayers}
           onRemovePlayer={handleRemoveCustomPlayer}
           onClearCustom={handleClearCustomPlayers}
+        />
+
+        <CoachAuthModal
+          open={authModalOpen}
+          activeProfile={activeCoach}
+          existingProfiles={Object.values(coachStore.profiles)}
+          currentSnapshot={{ format, team, role, normalization, weights }}
+          customPlayerCount={customPlayers.length}
+          onClose={() => setAuthModalOpen(false)}
+          onSignIn={handleCoachSignIn}
+          onSignOut={handleCoachSignOut}
+          onDeleteProfile={handleDeleteCoachProfile}
+          onSavePreset={handleSaveCoachPreset}
+          onLoadPreset={handleLoadCoachPreset}
+          onDeletePreset={handleDeleteCoachPreset}
         />
 
         {pinNotice && (

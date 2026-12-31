@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   GitCompare,
   BarChart3,
+  User,
 } from 'lucide-react'
 import { analyze, presets, players } from '../engine/cricket.mjs'
 import './Cover.css'
@@ -54,6 +55,8 @@ export default function Header({
   records = players,
   formatPoolCount,
   normalization = 'minmax',
+  activeCoach = null,
+  onOpenAuth,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -227,6 +230,27 @@ export default function Header({
                 </span>
               )}
             </a>
+
+            {onOpenAuth && (
+              <button
+                type="button"
+                aria-label={activeCoach ? `Coach workspace: ${activeCoach.name}` : 'Sign in'}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onOpenAuth()
+                }}
+                className={`cursor-pointer inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  activeCoach
+                    ? 'border-[#C8FF3D]/40 bg-[#C8FF3D]/12 text-[#C8FF3D]'
+                    : 'border-slate-400/15 bg-[#0D1522] text-slate-300 hover:border-[#38BDF8]/40 hover:text-[#38BDF8]'
+                }`}
+              >
+                <User className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline max-w-[110px] truncate">
+                  {activeCoach ? activeCoach.name : 'Sign In'}
+                </span>
+              </button>
+            )}
 
             <button
               type="button"
