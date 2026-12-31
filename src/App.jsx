@@ -331,10 +331,10 @@ export default function App() {
           <MethodologyPanel />
         </main>
 
-        <footer className="relative z-10 mt-6 border-t border-slate-400/12 bg-[#080D16] py-5">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6">
+        <footer className="relative z-10 mt-6 border-t border-white/15 bg-[var(--bg-surface)] py-5">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-300/80 sm:px-6">
             <span>
-              <strong className="font-display tracking-wider text-slate-300">CREASE</strong>{' '}
+              <strong className="font-display tracking-wider text-white">CREASE</strong>{' '}
               — Synthetic Cricket Performance Analytics (Team VC010 &bull; PS002)
             </span>
             <span>Seed 2027 &bull; 24 fictional players &bull; 48 T20/ODI records</span>
