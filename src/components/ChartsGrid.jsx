@@ -192,11 +192,11 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
                 type="category"
                 dataKey="name"
                 width={66}
-                tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 500 }}
+                tick={{ fill: '#334155', fontSize: 11, fontWeight: 500 }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<StackedTooltip />} cursor={{ fill: 'rgba(200,255,61,0.06)' }} />
+              <Tooltip content={<StackedTooltip />} cursor={{ fill: 'rgba(101,163,13,0.08)' }} />
               {METRIC_KEYS.map((k, idx) => (
                 <Bar
                   key={k}
@@ -290,7 +290,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
               {avgStrikeRate !== null && avgStrikeRate !== undefined && (
                 <ReferenceLine
                   y={avgStrikeRate}
-                  stroke="rgba(56,189,248,0.35)"
+                  stroke="rgba(2,132,199,0.45)"
                   strokeDasharray="4 4"
                 />
               )}
@@ -308,9 +308,9 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
                 {rows.map((p) => (
                   <Cell
                     key={p.id}
-                    fill={ROLE_COLORS[p.role] || '#38BDF8'}
-                    fillOpacity={0.82}
-                    stroke="#080D16"
+                    fill={ROLE_COLORS[p.role] || '#0284C7'}
+                    fillOpacity={0.88}
+                    stroke="#FFFFFF"
                     strokeWidth={1.5}
                   />
                 ))}

@@ -366,7 +366,7 @@ export default function StrategyLab({
                   className="crease-slider"
                   style={{
                     '--slider-color': meta.color,
-                    background: `linear-gradient(to right, ${meta.color} 0%, ${meta.color} ${val}%, #1B2A42 ${val}%, #1B2A42 100%)`,
+                    background: `linear-gradient(to right, ${meta.color} 0%, ${meta.color} ${val}%, #E2E8F0 ${val}%, #E2E8F0 100%)`,
                   }}
                 />
               </div>

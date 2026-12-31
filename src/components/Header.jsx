@@ -33,10 +33,10 @@ function CreaseLogo() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="8" fill="#101A2B" stroke="rgba(200,255,61,0.4)" />
-      <rect x="9.5" y="7.5" width="2.2" height="15" rx="1.1" fill="#E2E8F0" />
+      <rect width="32" height="32" rx="8" fill="#0F172A" stroke="#65A30D" strokeWidth="1.2" />
+      <rect x="9.5" y="7.5" width="2.2" height="15" rx="1.1" fill="#F8FAFC" />
       <rect x="14.9" y="7.5" width="2.2" height="15" rx="1.1" fill="#C8FF3D" />
-      <rect x="20.3" y="7.5" width="2.2" height="15" rx="1.1" fill="#E2E8F0" />
+      <rect x="20.3" y="7.5" width="2.2" height="15" rx="1.1" fill="#F8FAFC" />
       <rect x="9.2" y="6.2" width="13.6" height="1.8" rx="0.9" fill="#38BDF8" />
       <line x1="6" y1="25" x2="26" y2="25" stroke="#C8FF3D" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
@@ -400,9 +400,9 @@ export default function Header({
             {/* Live Strategy Mini-Metrics */}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[
-                { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#C8FF3D', preset: 'Balanced' },
-                { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)} • ${chaseTop.strikeRate.toFixed(1)} SR`, color: '#38BDF8', preset: 'Chase' },
-                { label: 'Defend #1', name: defendTop.name, val: defendTop.score.toFixed(2), color: '#F59E0B', preset: 'Defend' },
+                { label: 'Balanced #1', name: leader.name, val: leader.score.toFixed(2), color: '#3F7D00', preset: 'Balanced' },
+                { label: 'Chase #1', name: chaseTop.name, val: `${chaseTop.score.toFixed(2)} • ${chaseTop.strikeRate.toFixed(1)} SR`, color: '#0284C7', preset: 'Chase' },
+                { label: 'Defend #1', name: defendTop.name, val: defendTop.score.toFixed(2), color: '#B45309', preset: 'Defend' },
               ].map((s) => (
                 <button
                   key={s.label}
@@ -453,33 +453,33 @@ export default function Header({
             <img src={heroImage} alt={`${format} cricket analytics spotlight`} />
             <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-md border border-[#C8FF3D]/35 bg-[#080D16]/80 px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-[#C8FF3D] backdrop-blur-sm">
+                <span className="on-photo-pill-lime rounded-md border px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-sm">
                   {format} Edition
                 </span>
-                <span className="rounded-md border border-white/15 bg-[#080D16]/75 px-2 py-0.5 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+                <span className="on-photo-pill rounded-md border px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm">
                   Illustrative match preview • Synthetic dataset
                 </span>
               </div>
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-[#080D16]/75 text-white transition-colors group-hover:border-[#C8FF3D]/50 group-hover:text-[#C8FF3D]">
+              <span className="on-photo-pill inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors">
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </div>
-            <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-3.5">
+            <div className="on-photo absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-3.5">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-85">
                   Top Pair • Balanced Weights
                 </div>
-                <div className="mt-0.5 font-display text-lg font-bold text-white">
+                <div className="mt-0.5 font-display text-lg font-bold">
                   #1 {leader.name}{' '}
-                  <span className="text-sm font-medium text-slate-300">vs</span>{' '}
+                  <span className="text-sm font-medium opacity-80">vs</span>{' '}
                   #2 {second.name}
                 </div>
               </div>
               <div className="text-right font-display tabular-nums">
-                <div className="text-lg font-bold leading-none text-[#C8FF3D]">
+                <div className="on-photo-lime text-lg font-bold leading-none">
                   {leader.score.toFixed(2)}
                 </div>
-                <div className="mt-1 text-[10px] text-slate-300">
+                <div className="mt-1 text-[10px] opacity-85">
                   +{(leader.score - second.score).toFixed(2)} gap
                 </div>
               </div>

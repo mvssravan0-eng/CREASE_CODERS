@@ -206,8 +206,8 @@ export default function PlayerComparison({
         {/* Left: Player Cards + Normalized Metric Comparison Bars */}
         <div className="flex flex-col gap-3.5 xl:col-span-6">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <PlayerBadge player={playerA} accent="#C8FF3D" tag="Player A" />
-            <PlayerBadge player={playerB} accent="#38BDF8" tag="Player B" />
+            <PlayerBadge player={playerA} accent="#65A30D" tag="Player A" />
+            <PlayerBadge player={playerB} accent="#0284C7" tag="Player B" />
           </div>
 
           {/* Score Edge Summary */}
@@ -216,7 +216,7 @@ export default function PlayerComparison({
             <span
               className="font-display font-bold"
               style={{
-                color: scoreDiff > 0 ? '#C8FF3D' : scoreDiff < 0 ? '#38BDF8' : '#E2E8F0',
+                color: scoreDiff > 0 ? '#3F7D00' : scoreDiff < 0 ? '#0284C7' : '#334155',
               }}
             >
               {scoreDiff > 0
@@ -306,19 +306,19 @@ export default function PlayerComparison({
                 <CartesianGrid stroke="rgba(148,163,184,0.1)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#CBD5E1', fontSize: 12, fontWeight: 500 }}
-                  axisLine={{ stroke: 'rgba(148,163,184,0.2)' }}
+                  tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
+                  axisLine={{ stroke: 'rgba(15,23,42,0.16)' }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: '#94A3B8', fontSize: 11 }}
+                  tick={{ fill: '#475569', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   content={<H2HTooltip nameA={playerA.name} nameB={playerB.name} />}
-                  cursor={{ fill: 'rgba(148,163,184,0.06)' }}
+                  cursor={{ fill: 'rgba(15,23,42,0.05)' }}
                 />
                 <Legend
                   wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
@@ -326,14 +326,14 @@ export default function PlayerComparison({
                 <Bar
                   dataKey="ratingA"
                   name={playerA.name}
-                  fill="#C8FF3D"
+                  fill="#65A30D"
                   radius={[5, 5, 0, 0]}
                   maxBarSize={42}
                 />
                 <Bar
                   dataKey="ratingB"
                   name={playerB.name}
-                  fill="#38BDF8"
+                  fill="#0284C7"
                   radius={[5, 5, 0, 0]}
                   maxBarSize={42}
                 />

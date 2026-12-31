@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react'
 import {coach,blend} from '../engine/coach.mjs'
 import './coach.css'
 
-const dotColor = r => (r==='High Fatigue'?'#fb7185':r==='Manage Load'?'#fbbf24':'#34d399')
+const dotColor = r => (r==='High Fatigue'?'#e11d48':r==='Manage Load'?'#d97706':'#059669')
 
 export default function CoachPanel({format,team,role,weights,baseline,normalization='minmax',first,second,onWeights,records,poolCount=24}) {
   const [excludeFatigued,setExcludeFatigued]=useState(false)

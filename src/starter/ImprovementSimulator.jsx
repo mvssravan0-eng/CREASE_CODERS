@@ -34,12 +34,12 @@ function Experiment({options,first,second,records}) {
             <button type="button" onClick={()=>set({...empty,[k]:targets[k]})}>Try {targets[k]} {labels[k].toLowerCase()} alone</button>}
         </div>)}</div>
       <div className="improve-score" aria-live="polite">
-        <strong style={{color:margin>0?'#bcf66a':'#ffbf76'}}>{status}</strong>
+        <strong style={{color:margin>0?'#047857':'#b45309'}}>{status}</strong>
         {[player,rival].map((original,i)=>{
           const projected=i?result.rival:result.player
           return <div key={original.id}>
             <div className="improve-title"><b>{original.name} · #{projected.rank}</b><span>{original.score.toFixed(2)} → {projected.score.toFixed(2)}</span></div>
-            <div className="improve-bar"><div style={{width:projected.score+'%',background:i?'#67d9da':'#bcf66a'}}/></div>
+            <div className="improve-bar"><div style={{width:projected.score+'%',background:i?'#0284c7':'#65a30d'}}/></div>
           </div>
         })}
         <p>{result.player.runs} runs · {result.player.strikeRate} SR

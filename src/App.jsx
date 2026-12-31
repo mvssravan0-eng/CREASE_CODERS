@@ -16,6 +16,7 @@ import WhatIfEngine from './components/WhatIfEngine.jsx'
 import MethodologyPanel from './components/MethodologyPanel.jsx'
 import TestPlayerModal from './components/TestPlayerModal.jsx'
 import CoachAuthModal from './components/CoachAuthModal.jsx'
+import { CricketBallCursor, BallCursorToggle, AmbientBackdrop } from './components/CricketMotion.jsx'
 import { METRIC_KEYS, detectPresetName } from './utils/format.js'
 import { parseScenarioParams, buildScenarioUrl, buildLeaderboardCsv } from './utils/scenario.js'
 import { DATASET_SAMPLE_CSV, parseDatasetCsv } from './utils/customPlayers.js'
@@ -51,6 +52,7 @@ export default function App() {
   const [datasetNotice, setDatasetNotice] = useState(null)
   const [testModalOpen, setTestModalOpen] = useState(false)
   const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [ballCursorOn, setBallCursorOn] = useState(true)
   const pinTimerRef = useRef(null)
   const shareTimerRef = useRef(null)
 
@@ -380,7 +382,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pitch-backdrop min-h-screen bg-[#080D16] text-slate-100">
+      <div className="pitch-backdrop min-h-screen bg-[#f4f6fa] text-slate-900">
+        <AmbientBackdrop />
+        <CricketBallCursor enabled={ballCursorOn} format={format} />
+        <BallCursorToggle enabled={ballCursorOn} onToggle={() => setBallCursorOn((v) => !v)} />
         <Header
           onPlayer={id=>{handleResetFilters();setPlayerAId(id);setPlayerBId(null)}}
           onStory={name=>{handleResetFilters();setPlayerAId(null);setPlayerBId(null);handlePresetSelect(name)}}
@@ -621,7 +626,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="no-print fixed bottom-4 right-4 z-50 rounded-xl border border-[#C8FF3D]/45 bg-[#0D1522]/96 px-4 py-2.5 text-xs font-semibold text-[#C8FF3D] shadow-2xl backdrop-blur-sm"
+            className="no-print keep-dark fixed bottom-4 right-4 z-50 rounded-xl border border-[#65A30D] bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-[#C8FF3D] shadow-2xl"
           >
             {pinNotice}
           </div>

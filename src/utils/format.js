@@ -5,7 +5,7 @@ export const METRIC_META = {
     key: 'runs',
     label: 'Runs',
     short: 'RUN',
-    color: '#C8FF3D',
+    color: '#65A30D',
     unit: '',
     description: 'Total runs scored across the 10-match sample',
   },
@@ -13,7 +13,7 @@ export const METRIC_META = {
     key: 'strikeRate',
     label: 'Strike Rate',
     short: 'SR',
-    color: '#38BDF8',
+    color: '#0284C7',
     unit: '',
     description: '100 × runs / balls faced',
   },
@@ -21,7 +21,7 @@ export const METRIC_META = {
     key: 'wickets',
     label: 'Wickets',
     short: 'WKT',
-    color: '#F59E0B',
+    color: '#D97706',
     unit: '',
     description: 'Total wickets taken (bowlers & all-rounders)',
   },
@@ -29,16 +29,16 @@ export const METRIC_META = {
     key: 'economy',
     label: 'Economy',
     short: 'ECON',
-    color: '#A78BFA',
+    color: '#7C3AED',
     unit: '',
     description: 'Runs conceded per over (lower is better)',
   },
 }
 
 export const ROLE_COLORS = {
-  Batter: '#C8FF3D',
-  'All-rounder': '#38BDF8',
-  Bowler: '#F59E0B',
+  Batter: '#65A30D',
+  'All-rounder': '#0284C7',
+  Bowler: '#D97706',
 }
 
 export const TEAM_ABBR = {

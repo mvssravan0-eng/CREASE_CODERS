@@ -72,7 +72,7 @@ export default function MethodologyPanel({
       <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3">
         <div className="rounded-xl border border-slate-400/12 bg-[#080D16]/75 p-4">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-[#C8FF3D]" />
+            <Database className="h-4 w-4 text-[#65A30D]" />
             <h3 className="font-display text-sm font-bold text-white">Dataset Source</h3>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
@@ -82,7 +82,7 @@ export default function MethodologyPanel({
 
         <div className="rounded-xl border border-slate-400/12 bg-[#080D16]/75 p-4">
           <div className="flex items-center gap-2">
-            <Sigma className="h-4 w-4 text-[#38BDF8]" />
+            <Sigma className="h-4 w-4 text-[#0284C7]" />
             <h3 className="font-display text-sm font-bold text-white">Three Normalization Formulas</h3>
           </div>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-400">
@@ -106,7 +106,7 @@ export default function MethodologyPanel({
 
         <div className="rounded-xl border border-slate-400/12 bg-[#080D16]/75 p-4">
           <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-[#F59E0B]" />
+            <Scale className="h-4 w-4 text-[#D97706]" />
             <h3 className="font-display text-sm font-bold text-white">Weighting &amp; Ranking Rules</h3>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">

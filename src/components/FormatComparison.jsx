@@ -144,7 +144,7 @@ export default function FormatComparison({ team, role, weights, normalization = 
           {
             label: 'All-Format Leader',
             icon: Award,
-            accent: '#C8FF3D',
+            accent: '#3F7D00',
             player: allFormatLeader,
             metric: allFormatLeader ? `${formatScore(allFormatLeader.avgScore)} avg` : 'N/A',
             sub: allFormatLeader
@@ -154,7 +154,7 @@ export default function FormatComparison({ team, role, weights, normalization = 
           {
             label: 'Biggest T20 Edge',
             icon: Zap,
-            accent: '#F59E0B',
+            accent: '#B45309',
             player: t20Specialist,
             metric: t20Specialist ? `${formatSigned(t20Specialist.gap)} pts` : 'N/A',
             sub: t20Specialist
@@ -164,7 +164,7 @@ export default function FormatComparison({ team, role, weights, normalization = 
           {
             label: 'Biggest ODI Edge',
             icon: Compass,
-            accent: '#38BDF8',
+            accent: '#0284C7',
             player: odiSpecialist,
             metric: odiSpecialist ? `${formatSigned(-odiSpecialist.gap)} pts` : 'N/A',
             sub: odiSpecialist
@@ -227,16 +227,16 @@ export default function FormatComparison({ team, role, weights, normalization = 
                 type="category"
                 dataKey="name"
                 width={66}
-                tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 500 }}
+                tick={{ fill: '#334155', fontSize: 11, fontWeight: 500 }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<FormatTooltip />} cursor={{ fill: 'rgba(148,163,184,0.06)' }} />
+              <Tooltip content={<FormatTooltip />} cursor={{ fill: 'rgba(15,23,42,0.05)' }} />
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
               <Bar
                 dataKey="t20Score"
                 name="T20 Score"
-                fill="#C8FF3D"
+                fill="#65A30D"
                 radius={[0, 4, 4, 0]}
                 onClick={(entry) => {
                   const id = entry?.id ?? entry?.payload?.id
@@ -247,7 +247,7 @@ export default function FormatComparison({ team, role, weights, normalization = 
               <Bar
                 dataKey="odiScore"
                 name="ODI Score"
-                fill="#38BDF8"
+                fill="#0284C7"
                 radius={[0, 4, 4, 0]}
                 onClick={(entry) => {
                   const id = entry?.id ?? entry?.payload?.id

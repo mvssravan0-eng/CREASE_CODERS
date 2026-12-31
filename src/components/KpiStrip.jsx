@@ -43,7 +43,7 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
       id: 'top',
       label: 'Top Ranked Player',
       icon: Trophy,
-      accent: '#C8FF3D',
+      accent: '#65A30D',
       content: top ? (
         <>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -69,7 +69,7 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
       id: 'sr',
       label: 'Average Strike Rate',
       icon: Zap,
-      accent: '#38BDF8',
+      accent: '#0284C7',
       content: (
         <>
           <div className="mt-2 flex items-baseline gap-2">
@@ -93,7 +93,7 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
       id: 'econ',
       label: 'Best Bowling Economy',
       icon: ShieldCheck,
-      accent: '#A78BFA',
+      accent: '#7C3AED',
       content: bestEcon ? (
         <>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -128,7 +128,7 @@ export default function KpiStrip({ kpis, rows, format, team, role, formatPoolCou
       id: 'count',
       label: 'Total Players',
       icon: Users,
-      accent: '#F59E0B',
+      accent: '#D97706',
       content: (
         <>
           <div className="mt-2 flex items-baseline gap-2">

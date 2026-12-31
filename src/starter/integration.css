@@ -1,7 +1,102 @@
-.analytics-extension .improve-box,.analytics-extension .coach-lab{margin:0;background:#0d1522;border-color:rgba(148,163,184,.15);font-family:inherit}
-.analytics-extension h2{font-family:var(--font-display,inherit);font-size:20px;font-weight:700;letter-spacing:-.025em}
-.analytics-extension .coach-lab h3,.analytics-extension .improve-box button{color:#c8ff3d}
-.analytics-extension .coach-group span{background:#152235;color:#cbd5e1}
-.analytics-extension .improve-box button,.analytics-extension .coach-stops button{background:#101c2c;border:1px solid #334155;border-radius:8px}
-.analytics-extension .coach-stops button[aria-pressed=true]{background:#c8ff3d;color:#080d16}
-.analytics-extension .improve-score{background:#080d16}
+.analytics-extension .improve-box,
+.analytics-extension .coach-lab {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-family: inherit;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 26px -18px rgba(15, 23, 42, 0.14);
+}
+
+.analytics-extension h2 {
+  font-family: var(--font-display, inherit);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+
+.analytics-extension .coach-lab h3 {
+  color: #3f7d00;
+}
+
+.analytics-extension .coach-lab p,
+.analytics-extension .coach-top span,
+.analytics-extension .coach-axis span,
+.analytics-extension .coach-lab small,
+.analytics-extension .improve-box p,
+.analytics-extension .improve-box small,
+.analytics-extension .improve-box span {
+  color: #475569;
+}
+
+.analytics-extension .coach-group span {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.analytics-extension .coach-constraints em.ok {
+  border-color: rgba(5, 150, 105, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.analytics-extension .coach-constraints em.warn {
+  border-color: rgba(217, 119, 6, 0.4);
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}
+
+.analytics-extension .coach-miss {
+  border-color: rgba(2, 132, 199, 0.3);
+  background: rgba(2, 132, 199, 0.08);
+  color: #0f172a;
+}
+
+.analytics-extension .coach-fatigue-toggle {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.analytics-extension .coach-fatigue-toggle input {
+  accent-color: #65a30d;
+}
+
+.analytics-extension .improve-line {
+  border-top-color: #e2e8f0;
+}
+
+.analytics-extension .improve-box input {
+  accent-color: #65a30d;
+}
+
+.analytics-extension .improve-box button,
+.analytics-extension .coach-stops button {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+}
+
+.analytics-extension .improve-box button:hover,
+.analytics-extension .coach-stops button:hover {
+  border-color: #65a30d;
+  color: #3f7d00;
+}
+
+.analytics-extension .coach-stops button[aria-pressed='true'] {
+  background: #b8f22c;
+  border-color: #65a30d;
+  color: #0f172a;
+}
+
+.analytics-extension .improve-score {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.analytics-extension .improve-bar {
+  background: #e2e8f0;
+}
