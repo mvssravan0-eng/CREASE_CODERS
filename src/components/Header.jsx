@@ -7,14 +7,14 @@ import './Cover.css'
 
 const links = {overview:'Dashboard',leaderboard:'Rankings',compare:'Compare',visuals:'Charts',whatif:'What-if',coach:'Playing XI',simulator:'Simulator',methodology:'Method'}
 export default function Header({format,formats,onFormatChange,onPlayer,onStory}) {
-  const [menu,setMenu]=useState(false)
+  const [menu,setMenu]=useState(null)
   const [query,search]=useState('')
   const dialog=useRef()
   const navRef=useRef()
   useEffect(()=>{
     if(!menu)return
-    const onKey=e=>{if(e.key==='Escape')setMenu(false)}
-    const onClick=e=>{if(navRef.current&&!navRef.current.contains(e.target))setMenu(false)}
+    const onKey=e=>{if(e.key==='Escape')setMenu(null)}
+    const onClick=e=>{if(navRef.current&&!navRef.current.contains(e.target))setMenu(null)}
     document.addEventListener('keydown',onKey)
     document.addEventListener('mousedown',onClick)
     return ()=>{
@@ -46,12 +46,12 @@ export default function Header({format,formats,onFormatChange,onPlayer,onStory})
     <div className="campaign"><a href="#home"><b>CRICKET LAB</b><span>SEASON 2027 · {format}</span></a><i/><a href="#overview" className="outline-link">Dashboard <ChevronRight size={16}/></a></div>
     <header ref={navRef} className="sports-nav">
       <a href="#home" className="wordmark"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/><path d="M24 1Q6 16 13 39M30 2Q12 20 19 39" fill="none" stroke="#01185e" strokeWidth="3"/></svg>CREASE</a>
-      <button className="drop" aria-label="Explore sections" aria-expanded={menu} onClick={()=>setMenu(!menu)}><ChevronDown/></button>
+      <button className="drop" aria-label="Explore sections" aria-expanded={menu==='left'} onClick={()=>setMenu(menu==='left'?null:'left')}><ChevronDown style={menu==='left'?{transform:'rotate(180deg)',transition:'transform .15s'}:{transition:'transform .15s'}}/></button>
       <nav>{Object.entries(links).slice(0,6).map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
-      <button className="finder" aria-label="Search players" onClick={()=>{setMenu(false);search('');dialog.current.showModal()}}><span>Search</span><Search size={21}/></button>
+      <button className="finder" aria-label="Search players" onClick={()=>{setMenu(null);search('');dialog.current.showModal()}}><span>Search</span><Search size={21}/></button>
       <div className="formats">{formats.map(f=><button key={f} aria-pressed={format===f} onClick={()=>onFormatChange(f)}>{f}</button>)}</div>
-      <button aria-label="Section menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
-      {menu&&<div className="section-list">{Object.entries(links).map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</div>}
+      <button aria-label="Section menu" aria-expanded={menu==='right'} onClick={()=>setMenu(menu==='right'?null:'right')}>{menu==='right'?<X/>:<Menu/>}</button>
+      {menu&&<div className="section-list" style={menu==='left'?{left:0,right:'auto'}:undefined}>{Object.entries(links).map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(null)}>{label}</a>)}</div>}
     </header>
     <dialog ref={dialog} className="players-search" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
       <button aria-label="Close search" onClick={()=>dialog.current.close()}><X/></button>
