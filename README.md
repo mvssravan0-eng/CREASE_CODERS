@@ -1,5 +1,19 @@
 # CREASE | Cricket Performance Analyzer
 
+**Team VC010 Coders • ANITS SPIRIT 2027 Vibe Coding • PS002**
+
+- **Live dashboard:** https://crease-three-nu.vercel.app
+- **Repository:** https://github.com/mvssravan0-eng/CREASE_CODERS
+
+## Highlights & Judge Demo (30–90 seconds)
+
+1. **Dynamic weighted rankings (`T20` Balanced → Defend):** Start on `T20`, All teams, All roles, `Balanced` (`Cedar` #1 at `81.39`, `Vale` #2 at `59.28`, `Zephyr` #3 at `59.26`). Switch to `Defend` — `Zephyr` jumps `#3 → #1` (`81.71`), `Jade` climbs `+12` places and enters the Recommended XI.
+2. **Role & Team Breakdown:** Switch between `By Role` and `By Team` to see stacked mean contributions, detect all-rounder scoring skew transparently, and click any card to filter.
+3. **Coach's Notebook:** Inspect exact 1% strategy-sweep turning points (`0–4% Birch`, `5–85% Cedar`, `86–100% Zephyr`) and the automatic role-balanced Playing XI (`4 BAT / 3 AR / 4 BOWL`).
+4. **Player Improvement Simulator:** Compare `Vale` vs `Cedar` under T20 `Balanced`, click `Try 77 extra runs alone`, and see both players re-score across the full 24-player pool (`Vale` leads by `+0.12`).
+5. **Cross-Format Consistency (`T20` vs `ODI`):** Compare every player side-by-side across both formats under the active weights to spot All-Format Leaders vs T20/ODI Specialists.
+6. **Share & Export:** Click **Copy Link** in Strategy Lab to share the exact format/filter/weight/pair URL, or **Export CSV** on the leaderboard to download the live rankings with contribution breakdowns.
+
 Run npm ci, then npm run dev. Use npm test and npm run build before a pull request. Deploy with the Vite preset at the repository root, output dist.
 
 The frontend branch owns src/App.jsx, src/index.css, and new UI components. The starter dashboard is isolated in src/starter. Keep it available while developing. The backend branch owns src/engine, data, tests, and package configuration. Merge reviewed changes into main.

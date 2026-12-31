@@ -1,4 +1,4 @@
-import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter } from 'lucide-react'
+import { SlidersHorizontal, Pin, RotateCcw, AlertTriangle, Filter, Link2, Check } from 'lucide-react'
 import { METRIC_KEYS, METRIC_META, formatPct } from '../utils/format.js'
 
 const PRESET_ORDER = ['Balanced', 'Chase', 'Defend', 'Custom']
@@ -25,6 +25,8 @@ export default function StrategyLab({
   onPinBaseline,
   onRevertToBaseline,
   onResetFilters,
+  onCopyLink,
+  shareCopied = false,
 }) {
   const isFiltered = team !== 'All' || role !== 'All'
 
@@ -156,6 +158,23 @@ export default function StrategyLab({
               Revert to {baselineName}
             </button>
           )}
+          <button
+            type="button"
+            onClick={onCopyLink}
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-slate-400/20 bg-[#080D16] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-[#C8FF3D]/50 hover:text-[#C8FF3D]"
+          >
+            {shareCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#C8FF3D]" />
+                Copied Link
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" />
+                Copy Link
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={onPinBaseline}
