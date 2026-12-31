@@ -1,4 +1,4 @@
-import {useState,useRef} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {Menu, X, Search, ChevronDown, ChevronRight} from 'lucide-react'
 import {analyze,presets,players} from '../engine/cricket.mjs'
 import '@fontsource-variable/outfit'
@@ -10,14 +10,31 @@ export default function Header({format,formats,onFormatChange,onPlayer,onStory})
   const [menu,setMenu]=useState(false)
   const [query,search]=useState('')
   const dialog=useRef()
-  const ranks=analyze({format}).rows
-  const defend=analyze({format,weights:presets.Defend}).rows
-  const chase=analyze({format,weights:presets.Chase}).rows
-  const best=[...ranks].sort((a,b)=>b.strikeRate-a.strikeRate)[0]
+  const navRef=useRef()
+  useEffect(()=>{
+    if(!menu)return
+    const onKey=e=>{if(e.key==='Escape')setMenu(false)}
+    const onClick=e=>{if(navRef.current&&!navRef.current.contains(e.target))setMenu(false)}
+    document.addEventListener('keydown',onKey)
+    document.addEventListener('mousedown',onClick)
+    return ()=>{
+      document.removeEventListener('keydown',onKey)
+      document.removeEventListener('mousedown',onClick)
+    }
+  },[menu])
+  const {ranks,defend,chase,best}=useMemo(()=>{
+    const ranks=analyze({format}).rows
+    return {
+      ranks,
+      defend:analyze({format,weights:presets.Defend}).rows,
+      chase:analyze({format,weights:presets.Chase}).rows,
+      best:[...ranks].sort((a,b)=>b.strikeRate-a.strikeRate)[0]
+    }
+  },[format])
   const [leader,second]=ranks
   const stories=[
     ['Bowling',defend[0].name+' takes the top spot when defending a total','leaderboard','Defend'],
-    ['Player rankings',chase[0].name+' leads the chase with a strike rate of '+chase[0].strikeRate,'leaderboard','Chase'],
+    ['Player rankings',chase[0].name+' leads the chase with a strike rate of '+chase[0].strikeRate.toFixed(2),'leaderboard','Chase'],
     ['Selection','Who makes the best XI across all four teams?','coach'],
     ['Head to head',leader.name+' vs '+second.name+' — where the points are won','compare'],
     ['Performance','Can '+second.name+' close the gap on '+leader.name+'?','simulator'],
@@ -27,7 +44,7 @@ export default function Header({format,formats,onFormatChange,onPlayer,onStory})
   const open=(id,preset='Balanced')=>{onStory(preset);jump(id)}
   return <div className="cover" id="home">
     <div className="campaign"><a href="#home"><b>CRICKET LAB</b><span>SEASON 2027 · {format}</span></a><i/><a href="#overview" className="outline-link">Dashboard <ChevronRight size={16}/></a></div>
-    <header className="sports-nav">
+    <header ref={navRef} className="sports-nav">
       <a href="#home" className="wordmark"><svg viewBox="0 0 40 40" width="36" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="white"/><path d="M24 1Q6 16 13 39M30 2Q12 20 19 39" fill="none" stroke="#01185e" strokeWidth="3"/></svg>CREASE</a>
       <button className="drop" aria-label="Explore sections" aria-expanded={menu} onClick={()=>setMenu(!menu)}><ChevronDown/></button>
       <nav>{Object.entries(links).slice(0,6).map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
@@ -36,7 +53,7 @@ export default function Header({format,formats,onFormatChange,onPlayer,onStory})
       <button aria-label="Section menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
       {menu&&<div className="section-list">{Object.entries(links).map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</div>}
     </header>
-    <dialog ref={dialog} className="players-search">
+    <dialog ref={dialog} className="players-search" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
       <button aria-label="Close search" onClick={()=>dialog.current.close()}><X/></button>
       <h2>Find a player</h2>
       <input aria-label="Search by player or team" autoFocus placeholder="Player or team" value={query} onChange={e=>search(e.target.value)}/>

@@ -6,8 +6,14 @@ export default function CoachPanel({format,team,role,weights,baseline,first,seco
   const report=useMemo(()=>coach({format,team,role,weights,baseline},[first,second]),
     [format,team,role,weights,baseline,first,second])
   const {xi,duel,segments,biggestRise,noSignal,leaders}=report
-  const active = weights.runs === weights.strikeRate && weights.wickets === weights.economy &&
-    weights.runs+weights.wickets===100 ? weights.wickets : null
+  const clamp = v => (Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : 0)
+  const [r, sr, w, ec] = ['runs', 'strikeRate', 'wickets', 'economy'].map(k => clamp(weights[k]))
+  const total = r + sr + w + ec
+  const rawActive = total === 0 ? 50 : r === sr && w === ec ? ((w + ec) / total) * 100 : null
+  const active =
+    rawActive !== null && Math.abs(rawActive - Math.round(rawActive)) < 1e-9
+      ? Math.round(rawActive)
+      : rawActive
   return <section className="coach-lab">
     <div className="coach-top"><h2>Coach’s notebook</h2><span>{format} · {team==='All'?'All teams':team} · {role==='All'?'All roles':role}</span></div>
     <div className="coach-grid">

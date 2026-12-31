@@ -1,9 +1,9 @@
 import CoachPanel from './starter/CoachPanel.jsx'
 import ImprovementSimulator from './starter/ImprovementSimulator.jsx'
 import './starter/integration.css'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MotionConfig } from 'motion/react'
-import { analyze, teams, roles, formats, presets } from './engine/cricket.mjs'
+import { analyze, players, teams, roles, formats, presets } from './engine/cricket.mjs'
 import Header from './components/Header.jsx'
 import KpiStrip from './components/KpiStrip.jsx'
 import StrategyLab from './components/StrategyLab.jsx'
@@ -23,6 +23,16 @@ export default function App() {
   const [playerAId, setPlayerAId] = useState(null)
   const [playerBId, setPlayerBId] = useState(null)
   const [pinNotice, setPinNotice] = useState(null)
+  const pinTimerRef = useRef(null)
+
+  useEffect(() => () => {
+    window.clearTimeout(pinTimerRef.current)
+  }, [])
+
+  const formatPoolCount = useMemo(
+    () => players.filter((p) => p.format === format).length,
+    [format],
+  )
 
   const result = useMemo(
     () => analyze({ format, team, role, weights, baseline }),
@@ -67,8 +77,8 @@ export default function App() {
     setBaseline(next)
     const label = detectPresetName(next, presets)
     setPinNotice(`Pinned "${label}" as What-If baseline`)
-    window.clearTimeout(window.__creasePinTimer)
-    window.__creasePinTimer = window.setTimeout(() => setPinNotice(null), 2600)
+    window.clearTimeout(pinTimerRef.current)
+    pinTimerRef.current = window.setTimeout(() => setPinNotice(null), 2600)
   }
 
   const handleRevertToBaseline = () => {
@@ -150,7 +160,7 @@ export default function App() {
             format={format}
             team={team}
             role={role}
-            formatPoolCount={24}
+            formatPoolCount={formatPoolCount}
           />
 
           {/* Strategy Lab & Filters */}

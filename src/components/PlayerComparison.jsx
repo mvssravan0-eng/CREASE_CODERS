@@ -272,7 +272,7 @@ export default function PlayerComparison({
           </div>
 
           <div className="min-h-[300px] flex-1 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minHeight={300}>
               <BarChart
                 data={metricRows}
                 margin={{ top: 14, right: 12, left: -12, bottom: 4 }}

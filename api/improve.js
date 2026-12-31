@@ -24,6 +24,7 @@ export default function handler(req,res) {
     const args=[{format,team,role,weights},integer('first'),integer('second')]
     const changes={runs:integer('runs',0),saved:integer('saved',0),wickets:integer('wickets',0)}
     const projected=simulate(...args,changes)
+    res.setHeader('Cache-Control','public, s-maxage=60')
     return res.status(200).json({...improvementPlan(...args),changes,projected})
   } catch(error) {
     if(error instanceof RangeError)return res.status(400).json({error:error.message})
