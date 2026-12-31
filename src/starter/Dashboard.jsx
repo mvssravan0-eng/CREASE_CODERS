@@ -1,3 +1,4 @@
+import CoachPanel from './CoachPanel.jsx'
 import { useState } from 'react'
 import {ScatterChart,Scatter,Tooltip,CartesianGrid,XAxis,YAxis,ResponsiveContainer} from 'recharts'
 import {ChartNoAxesCombined} from 'lucide-react'
@@ -40,6 +41,7 @@ export default function Dashboard(){
  <b>{p.score.toFixed(2)}</b><span>Δ {signed(p.delta)}</span></button>)}
  {rows.length>6&&<button onClick={()=>L(limit===6?24:6)}>{limit===6?'Show all players':'Show top six'}</button>}
  </section></div>
+ <CoachPanel {...{format,team,role,weights,baseline}} first={a.id} second={b.id} onWeights={W}/>
  <div className="charts"><section><h2>Scoring tempo</h2><small>Runs (horizontal) vs strike rate (vertical) · Select a dot</small>
  <ResponsiveContainer width="100%" height={275}><ScatterChart margin={{top:24,right:20}}><CartesianGrid stroke="#263749"/><XAxis type="number" dataKey="runs" name="Runs"/><YAxis type="number" dataKey="strikeRate" name="Strike rate" domain={['auto','auto']}/><Tooltip content={({payload})=>{const p=payload?.[0]?.payload;return p?<div className="tip">{p.name} · {p.runs} runs · {p.strikeRate} SR</div>:null}}/><Scatter data={rows} fill={colors[1]} onClick={point=>choose(rows.find(p=>p.id===(point.payload||point).id))}/></ScatterChart></ResponsiveContainer>
  </section><section><h2>Head to head</h2><div className="controls">{[a,b].map((p,i)=><Pick key={i} name={'player '+(i+1)} value={p.name} options={rows.filter(x=>x!==[b,a][i]).map(x=>x.name)} set={name=>{const pair=[a.id,b.id];pair[i]=rows.find(x=>x.name===name).id;S(pair)}}/>)}</div>
