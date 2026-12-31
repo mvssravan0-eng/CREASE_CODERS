@@ -242,7 +242,7 @@ export default function ChartsGrid({ rows, format, avgStrikeRate, onSelectPlayer
         </div>
 
         <div className="min-h-[300px] flex-1 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minHeight={300}>
             <ScatterChart margin={{ top: 12, right: 16, left: -6, bottom: 16 }}>
               <CartesianGrid stroke="rgba(148,163,184,0.1)" />
               <XAxis

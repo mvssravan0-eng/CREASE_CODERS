@@ -87,12 +87,15 @@ assert.throws(()=>simulate({},1,2,{wickets:1}),RangeError)
 assert.throws(()=>simulate({team:'Kites'},21,3,{}),RangeError)
 assert.equal(JSON.stringify(players),unchanged)
 function request(query,method='GET'){
- const res={status(n){this.code=n;return this},setHeader(){},json(data){this.body=data}}
+ const headers={}
+ const res={status(n){this.code=n;return this},setHeader(k,v){headers[k]=v},json(data){this.body=data},headers}
  improveApi({query,method},res)
  return res
 }
 const pair={first:'21',second:'3'}
-assert.equal(request({...pair,runs:'77'}).body.projected.margin,0.12)
+const improveRes=request({...pair,runs:'77'})
+assert.equal(improveRes.body.projected.margin,0.12)
+assert.equal(improveRes.headers['Cache-Control'],'public, s-maxage=60')
 assert.equal(request({...pair,weight_runs:'100',strategy:'Chase'}).code,200)
 assert.equal(request(pair,'POST').code,405)
 for(const invalid of [{first:'3'},{runs:'0.5'},{saved:'175'},{strategy:'constructor'},{weight_runs:'101'},{role:'Batter'},{first:['3']}])
