@@ -177,3 +177,15 @@ assert(mmC<10 && zC>30 && pctC>60)
 const normUrl=buildScenarioUrl('https://crease-three-nu.vercel.app/',{format:'T20',team:'All',role:'All',weights:presets.Balanced,normalization:'zscore'})
 assert.equal(parseScenarioParams(new URL(normUrl).search).normalization,'zscore')
 console.log('Normalization methods (Min-Max, Z-Score, Percentile), outlier robustness, and dataset CSV checks passed')
+
+for(const format of formats){
+  const rows=analyze({format}).rows
+  assert(rows.every(p=>Number.isInteger(p.workload)&&p.workload>=0&&p.workload<=100))
+  assert(rows.every(p=>['Fresh','Manage Load','High Fatigue'].includes(p.readiness)))
+  assert(rows.some(p=>p.readiness==='High Fatigue'))
+  assert(rows.some(p=>p.readiness==='Fresh'))
+  const safe=coach({format,excludeFatigued:true})
+  assert(safe.fitnessSwaps.length>0)
+  assert(safe.xi.groups.flatMap(g=>g.selected).every(p=>p.readiness!=='High Fatigue'))
+}
+console.log('Fitness & Workload readiness checks and fatigue-safe XI swaps passed')

@@ -29,6 +29,20 @@ export const presets = {
 }
 const keys=Object.keys(presets.Balanced)
 const labels=['Runs','Strike rate','Wickets','Economy']
+export function computeWorkload(p){
+  const t=p.format==='T20'
+  const matches=Math.max(1,p.matches||10)
+  const scale=matches/10
+  const safeOversCap=p.overs>0?Math.max(1,Math.round((t?34:85)*scale)):null
+  const battingCap=Math.max(1,Math.round((t?300:580)*scale))
+  const bowlRatio=safeOversCap?p.overs/safeOversCap:0
+  const batRatio=p.ballsFaced/battingCap
+  const rawLoad=p.overs>0?0.72*bowlRatio+0.28*batRatio:0.85*batRatio
+  const workload=Math.max(0,Math.min(100,Math.round(rawLoad*85)))
+  const oversLoadRisk=Boolean(safeOversCap&&p.overs>safeOversCap)
+  const readiness=workload>=78||oversLoadRisk?'High Fatigue':workload>=55?'Manage Load':'Fresh'
+  return {workload,readiness,safeOversCap,oversLoadRisk}
+}
 let seed=2027
 const rand=(lo,hi)=>lo+Math.floor(((seed=seed*16807%2147483647)/2147483647)*(hi-lo+1))
 const names='Ash Birch Cedar Delta Elm Flint Gale Hawk Iris Jade Kite Lynx Moss Nova Oak Pine Quartz Reed Sage Thorn Vale Wren Yew Zephyr'.split(' ')
@@ -39,9 +53,10 @@ export const players=formats.flatMap(format=>names.map((name,i)=>{
   const overs=r?rand(...(t?[[16,32],[30,40]]:[[35,70],[70,100]])[r-1]):0
   const conceded=overs?Math.round(overs*rand(t?58:36,t?102:69)/10):0
   const wickets=r?rand(r===1?4:10,r===1?16:24):0
-  return {id:i+1,name,format,team:teams[Math.floor(i/6)],role:roles[r],matches:10,
+  const base={id:i+1,name,format,team:teams[Math.floor(i/6)],role:roles[r],matches:10,
     ballsFaced,runs,strikeRate:+(100*runs/ballsFaced).toFixed(2),overs,conceded,wickets,
     economy:overs?+(conceded/overs).toFixed(2):null}
+  return {...base,...computeWorkload(base)}
 }))
 const eligible=(p,k)=>!['economy','wickets'].includes(k)||p.overs>0
 function normalize(pool,p,k,method='minmax'){
@@ -76,11 +91,12 @@ export function analyze({format='T20',role='All',team='All',weights=presets.Bala
     const total=raw.reduce((a,b)=>a+b,0)
     const shares=Object.fromEntries(keys.map((k,i)=>[k,raw[i]/total]))
     const rows=pool.filter(p=>(role==='All'||role===p.role)&&(team==='All'||team===p.team)).map(p=>{
+      const fitness=p.readiness&&p.workload!==undefined?{workload:p.workload,readiness:p.readiness,safeOversCap:p.safeOversCap??null,oversLoadRisk:Boolean(p.oversLoadRisk)}:computeWorkload(p)
       const metrics=keys.map((key,i)=>({key,label:labels[i],value:p[key],eligible:eligible(p,key),rating:normalize(pool,p,key,method)}))
       const active=metrics.filter(m=>m.eligible).sort((a,b)=>b.rating-a.rating)
       const contributions=Object.fromEntries(metrics.map(m=>[m.key,m.rating*shares[m.key]]))
       const score=+Object.values(contributions).reduce((a,b)=>a+b,0).toFixed(2)
-      return {...p,score,metrics,contributions,strength:active[0].label,weakness:active.at(-1).label}
+      return {...p,...fitness,score,metrics,contributions,strength:active[0].label,weakness:active.at(-1).label}
     }).sort((a,b)=>b.score-a.score||a.id-b.id)
     rows.forEach((p,i)=>p.rank=rows.findIndex(q=>q.score===p.score)+1)
     return {rows,shares,fallback}

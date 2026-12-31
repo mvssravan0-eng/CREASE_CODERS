@@ -1,11 +1,14 @@
-import {useMemo} from 'react'
+import {useMemo, useState} from 'react'
 import {coach,blend} from '../engine/coach.mjs'
 import './coach.css'
 
+const dotColor = r => (r==='High Fatigue'?'#fb7185':r==='Manage Load'?'#fbbf24':'#34d399')
+
 export default function CoachPanel({format,team,role,weights,baseline,normalization='minmax',first,second,onWeights,records,poolCount=24}) {
-  const report=useMemo(()=>coach({format,team,role,weights,baseline,normalization},[first,second],records),
-    [format,team,role,weights,baseline,normalization,first,second,records])
-  const {xi,duel,segments,biggestRise,noSignal,leaders}=report
+  const [excludeFatigued,setExcludeFatigued]=useState(false)
+  const report=useMemo(()=>coach({format,team,role,weights,baseline,normalization,excludeFatigued},[first,second],records),
+    [format,team,role,weights,baseline,normalization,excludeFatigued,first,second,records])
+  const {xi,duel,segments,biggestRise,noSignal,leaders,fitnessSwaps,fatiguedCount}=report
   const clamp = v => (Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : 0)
   const [r, sr, w, ec] = ['runs', 'strikeRate', 'wickets', 'economy'].map(k => clamp(weights[k]))
   const total = r + sr + w + ec
@@ -32,14 +35,21 @@ export default function CoachPanel({format,team,role,weights,baseline,normalizat
         <p aria-live="polite">{noSignal?'No eligible metrics have weight. Add batting weight to compare these players.':
           !duel?'Need at least two players in the active filter to compare a duel.':
           (leaders.length>1?leaders.length+' players share first place. ':'')+duel.summary}</p>
+        {excludeFatigued&&<p aria-live="polite">{fitnessSwaps.length?fitnessSwaps.map(s=>s.summary).join(' '):'All selected XI players are within safe workload limits.'}</p>}
         {biggestRise&&!noSignal&&<p>{biggestRise.name} climbed {biggestRise.delta} places from the pinned baseline, now ranked #{biggestRise.rank}.</p>}
       </div>
       <div>
-        <h3>Recommended XI</h3>
+        <div className="coach-xi-head">
+          <h3>Recommended XI</h3>
+          <label className="coach-fatigue-toggle">
+            <input type="checkbox" checked={excludeFatigued} onChange={e=>setExcludeFatigued(e.target.checked)} />
+            <span>Exclude High-Fatigue Players ({fatiguedCount})</span>
+          </label>
+        </div>
         <p>All {poolCount} {format} players · Current weights · Team and role filters excluded to fill all 11 slots.</p>
         {xi.groups.map(group=><div key={group.role} className="coach-group">
           <b>{group.role} × {group.selected.length}</b>
-          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' points'}>{p.name}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
+          <div>{group.selected.length?group.selected.map(p=><span key={p.id} title={p.team+' · '+p.score+' pts · '+p.readiness+' (Load '+p.workload+'/100'+(p.safeOversCap?' · '+p.overs+'/'+p.safeOversCap+' ov':'')+')'}><i className="readiness-dot" style={{background:dotColor(p.readiness)}}/>{p.name}{xi.entrants.includes(p.name)?' +':''}</span>):<span>None in pool</span>}</div>
           {group.cutoffTie&&<small>{group.neutral?'No batting weight. ':''}Tie at cutoff, lower player ID selected.</small>}
         </div>)}
         <p>{xi.entrants.length?'+ Joined since baseline: '+xi.entrants.join(', '):'Same squad as the baseline.'}</p>

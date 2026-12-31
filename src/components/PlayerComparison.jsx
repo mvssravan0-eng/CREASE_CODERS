@@ -66,8 +66,33 @@ function PlayerBadge({ player, accent, tag }) {
           {formatScore(player.score)}
         </span>
       </div>
-      <div className="mt-0.5 text-xs text-slate-400">
-        {player.team} • <span style={{ color: ROLE_COLORS[player.role] }}>{player.role}</span>
+      <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-400">
+        <span>
+          {player.team} • <span style={{ color: ROLE_COLORS[player.role] }}>{player.role}</span>
+        </span>
+        {player.readiness && (
+          <span
+            title={`Fatigue ${player.workload}/100${player.safeOversCap ? ` • Bowling ${player.overs}/${player.safeOversCap} ov` : ''}`}
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+              player.readiness === 'High Fatigue'
+                ? 'border border-rose-500/35 bg-rose-500/12 text-rose-300'
+                : player.readiness === 'Manage Load'
+                  ? 'border border-amber-400/30 bg-amber-500/10 text-amber-300'
+                  : 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                player.readiness === 'High Fatigue'
+                  ? 'bg-rose-400'
+                  : player.readiness === 'Manage Load'
+                    ? 'bg-amber-400'
+                    : 'bg-emerald-400'
+              }`}
+            />
+            {player.readiness} ({player.workload})
+          </span>
+        )}
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
         <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">

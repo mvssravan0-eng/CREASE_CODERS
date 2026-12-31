@@ -54,7 +54,7 @@ function sweep(rows) {
 }
 
 export function coach(options={}, ids=[], records) {
-  const {format='T20',team='All',role='All'} = options
+  const {format='T20',team='All',role='All',excludeFatigued=false} = options
   const validTeams = records ? ['All', ...new Set([...teams, ...records.map(r => r.team)])] : ['All', ...teams]
   if (!formats.includes(format) || !validTeams.includes(team) || !['All',...roles].includes(role))
     throw new RangeError('Unknown format, team or role')
@@ -63,12 +63,39 @@ export function coach(options={}, ids=[], records) {
   const first = rows.find(p=>p.id===ids[0]) || rows[0]
   const second = rows.find(p=>p.id===ids[1] && p!==first) || rows.find(p=>p!==first)
   const all = team==='All' && role==='All' ? rows : analyze({...options,role:'All',team:'All'}, records).rows
-  const xi = selectXI(all,shares)
+  const baseXI = selectXI(all,shares)
+  const xi = excludeFatigued ? selectXI(all.filter(p=>p.readiness!=='High Fatigue'),shares) : baseXI
   const previous = selectXI([...all].sort((a,b)=>b.oldScore-a.oldScore || a.id-b.id),shares)
   const priorIds = new Set(previous.groups.flatMap(g=>g.selected.map(p=>p.id)))
   xi.entrants = xi.groups.flatMap(g=>g.selected.filter(p=>!priorIds.has(p.id)).map(p=>p.name))
+  const fitnessSwaps = []
+  if (excludeFatigued) {
+    baseXI.groups.forEach((bg, idx) => {
+      const nextIds = new Set(xi.groups[idx].selected.map(p=>p.id))
+      const baseIds = new Set(bg.selected.map(p=>p.id))
+      const removed = bg.selected.filter(p=>!nextIds.has(p.id))
+      const added = xi.groups[idx].selected.filter(p=>!baseIds.has(p.id))
+      removed.forEach((out, i) => {
+        const rep = added[i]
+        const reason = out.oversLoadRisk
+          ? `${out.overs}/${out.safeOversCap} ov`
+          : `fatigue ${out.workload}/100`
+        const protect = out.overs>0 ? 'to protect bowling workload' : 'to manage batting fatigue'
+        fitnessSwaps.push({
+          out: out.name,
+          in: rep?.name ?? null,
+          role: bg.role,
+          summary: rep
+            ? `Replaced ${out.name} (High Fatigue, ${reason}) with ${rep.name} (${rep.readiness}) ${protect}.`
+            : `No non-fatigued ${bg.role.toLowerCase()} available to replace ${out.name} (High Fatigue, ${reason}).`,
+        })
+      })
+    })
+  }
+  const fatiguedCount = all.filter(p=>p.readiness==='High Fatigue').length
   return {
-    duel:comparePair(first,second), xi, segments:rows.length?sweep(rows):[],
+    duel:comparePair(first,second), xi, fitnessSwaps, fatiguedCount, excludeFatigued,
+    segments:rows.length?sweep(rows):[],
     leaders:rows.filter(p=>p.rank===1).map(p=>p.name),
     noSignal:rows.length>0 && rows.every(p=>p.metrics.every(m=>!m.eligible || !shares[m.key])),
     biggestRise:[...rows].filter(p=>p.delta>0).sort((a,b)=>b.delta-a.delta)[0] ?? null

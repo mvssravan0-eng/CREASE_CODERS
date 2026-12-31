@@ -211,6 +211,29 @@ export default function Leaderboard({
                           Small Sample
                         </span>
                       )}
+                      {p.readiness && (
+                        <span
+                          title={`Readiness: ${p.readiness} • Fatigue ${p.workload}/100${p.safeOversCap ? ` • Overs ${p.overs}/${p.safeOversCap}${p.oversLoadRisk ? ' (Injury risk)' : ''}` : ''}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                            p.readiness === 'High Fatigue'
+                              ? 'border border-rose-500/35 bg-rose-500/12 text-rose-300'
+                              : p.readiness === 'Manage Load'
+                                ? 'border border-amber-400/30 bg-amber-500/10 text-amber-300'
+                                : 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              p.readiness === 'High Fatigue'
+                                ? 'bg-rose-400'
+                                : p.readiness === 'Manage Load'
+                                  ? 'bg-amber-400'
+                                  : 'bg-emerald-400'
+                            }`}
+                          />
+                          {p.readiness}
+                        </span>
+                      )}
                       {expanded ? (
                         <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                       ) : (

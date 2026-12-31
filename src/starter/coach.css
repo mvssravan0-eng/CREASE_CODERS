@@ -11,4 +11,9 @@
 .coach-group span{display:inline-block;padding:4px 9px;background:#1d3346;border-radius:5px;margin-top:4px}
 .coach-stops button{cursor:pointer;border:1px solid #486270;border-radius:8px;padding:8px;font-size:14px}
 .coach-stops button:hover,.coach-stops button[aria-pressed=true]{background:#c0f86a;color:#0c1920}
+.coach-xi-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:15px}
+.coach-xi-head h3{margin-top:0}
+.coach-fatigue-toggle{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #334155;border-radius:8px;background:#080d16;color:#e2e8f0;font-size:12px;cursor:pointer}
+.coach-fatigue-toggle input{accent-color:#c8ff3d;cursor:pointer}
+.readiness-dot{display:inline-block;width:7px;height:7px;border-radius:999px;margin-right:6px;vertical-align:middle}
 @media(max-width:760px){.coach-grid{grid-template-columns:1fr;gap:0}}
